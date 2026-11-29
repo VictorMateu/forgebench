@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "EXP-001",
+  "name": "HTTP API & Runtime Validation",
+  "researchQuestion": "What differences exist between equivalent TypeScript and Rust HTTP APIs in correctness, type safety, runtime validation, performance, resource consumption, and developer experience?",
+  "protocol": "README.md"
+}

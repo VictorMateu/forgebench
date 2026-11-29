@@ -4,7 +4,7 @@ Each experiment has a stable ID and documents a bounded engineering question. Lo
 
 | Experiment | Question | Status |
 | --- | --- | --- |
-| [HTTP baseline](http-baseline/README.md) | Can both backends serve an equivalent fixed response and support the same reproducible CLI workload? | Proposed for Phase 1 |
+| [EXP-001 HTTP API & Runtime Validation](exp-001/README.md) | How do equivalent TypeScript and Rust HTTP APIs differ in correctness, guarantees, performance, resource use, and developer experience? | Implemented. Controlled measurements pending. |
 
 ## Protocols
 

@@ -1,6 +1,6 @@
 # HTTP baseline
 
-**Status** · Proposed for Phase 1.
+**Status** · Superseded by [EXP-001](../exp-001/README.md), which incorporates the fixed health workload.
 
 ## Question
 
@@ -18,4 +18,4 @@ Can the TypeScript and Rust backends expose equivalent HTTP behavior and run thr
 2. Run each backend in turn under the same host settings. After conformance passes, use the same CLI driver, request pattern, warmup, duration, and concurrency. k6 is the candidate driver. Fix the pilot settings before running either implementation.
 3. Record the repository commit, commands, tool versions, run settings, and raw output under `benchmarks/reports/http-baseline/<run-id>/`. Record which metrics the driver can collect consistently. Follow the [measurement methodology](../../docs/methodology.md) for a later comparison series.
 
-Phase 1 is complete when both services pass the suite and the CLI pilot can be reproduced using the documented commands. The fixed response exercises a narrow path through each HTTP stack. Framework and runtime choices both affect the result, so interpret observations in the context of the workload and configuration. See the [Phase 1 plan](../../docs/roadmap.md#proposed-phase-1).
+The fixed response exercises a narrow path through each HTTP stack. Framework and runtime choices both affect the result, so interpret observations in the context of the workload and configuration. See the [EXP-001 protocol](../exp-001/README.md).

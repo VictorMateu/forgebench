@@ -1,0 +1,17 @@
+{
+  "health": { "method": "GET", "path": "/health", "status": 200 },
+  "collection": { "method": "GET", "path": "/items?limit=100", "status": 200 },
+  "lookup": { "method": "GET", "path": "/items/00000000-0000-4000-8000-000000000001", "status": 200 },
+  "valid-input": {
+    "method": "PATCH", "path": "/items/ffffffff-ffff-4fff-8fff-ffffffffffff", "status": 404,
+    "body": "{\"name\":\"Synthetic update\",\"quantity\":12,\"description\":null,\"status\":\"active\"}"
+  },
+  "invalid-input": {
+    "method": "PATCH", "path": "/items/00000000-0000-4000-8000-000000000001", "status": 400,
+    "body": "{\"name\":\"Synthetic update\",\"quantity\":-1,\"description\":null,\"status\":\"active\"}"
+  },
+  "write": {
+    "method": "PATCH", "path": "/items/00000000-0000-4000-8000-000000000001", "status": 200,
+    "body": "{\"name\":\"Synthetic update\",\"quantity\":12,\"description\":null,\"status\":\"active\"}"
+  }
+}

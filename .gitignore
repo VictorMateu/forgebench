@@ -8,6 +8,7 @@ node_modules/
 dist/
 target/
 coverage/
+/benchmarks/reports/exp-001/session-*/
 
 # Local editor and OS files
 .idea/

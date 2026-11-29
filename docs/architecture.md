@@ -55,7 +55,7 @@ Before adoption, check supported runtime and framework versions, OS and desktop 
 
 | Area | What needs approval or evidence |
 | --- | --- |
-| HTTP baseline | Approve the initial contract and tool choices. Verify runtime, framework, and test tooling compatibility. |
+| HTTP API validation | [ADR 0002](decisions/0002-exp-001-http-validation.md) records the contract and tool choices for EXP-001. The controlled measurement environment still needs to be established. |
 | Persistence and identity | Choose database isolation and roles, authentication mechanisms, revocation behavior, and tenant and object permissions for the selected experiments. |
 | Real-time experiments | Choose the ordering and consistency model, recovery semantics, and resource limits for the selected workload. |
 | Dashboard and desktop | Decide how to expose catalog and result metadata when the dashboard is approved. Verify Tauri platform prerequisites and evaluate PixiJS for a selected rendering workload. |

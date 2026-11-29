@@ -2,7 +2,7 @@
 
 ForgeBench is a public engineering laboratory for evaluating languages, frameworks, architectures, and infrastructure through independent, reproducible experiments. The initial comparisons pair TypeScript and Rust using synthetic data and equivalent workloads. Each experiment asks a bounded question about guarantees, correctness, security, performance, concurrency, or development effort. Future comparisons can evaluate other languages, runtimes, and technologies.
 
-Phase 0 defines the laboratory and its experimental protocols. The first proposed milestone is a minimal HTTP baseline with a shared conformance suite and a CLI pilot. Review the [experiment catalog](experiments/README.md) and the [roadmap](docs/roadmap.md) for its scope and approval gate.
+Phase 0 established the laboratory. [EXP-001](experiments/exp-001/README.md) compares TypeScript and Rust implementations of the same HTTP API using a shared conformance suite and a CLI benchmark. The developer selects each experiment independently. See the [experiment catalog](experiments/README.md) and [roadmap](docs/roadmap.md).
 
 ## Repository guide
 
@@ -36,7 +36,7 @@ docker compose --env-file .env -f infra/docker-compose.yml ps
 
 PostgreSQL listens at `127.0.0.1:5432` by default. Set `POSTGRES_PORT` in `.env` if that port is in use. The configured user is the bootstrap administrator. Its initial password is applied when PostgreSQL initializes an empty data volume. To stop PostgreSQL and preserve the volume, run `docker compose --env-file .env -f infra/docker-compose.yml down`.
 
-The [CI workflow](.github/workflows/ci.yml) checks the required repository paths and validates the Compose configuration.
+The [CI workflow](.github/workflows/ci.yml) validates repository structure and Compose, and runs the EXP-001 compiler, contract, conformance, and benchmark smoke checks.
 
 ## Working with agents
 
