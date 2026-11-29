@@ -1,25 +1,28 @@
 # ForgeBench
 
-ForgeBench is a reproducible engineering laboratory for evaluating technology choices. Its first case study is a multiplayer virtual tabletop (VTT) for tabletop RPG campaigns. The comparison asks how equivalent TypeScript and Rust backends differ in correctness, security, performance, and development effort.
+ForgeBench is a public engineering laboratory for evaluating languages, frameworks, architectures, and infrastructure through independent, reproducible experiments. The initial comparisons pair TypeScript and Rust using synthetic data and equivalent workloads. Each experiment asks a bounded question about guarantees, correctness, security, performance, concurrency, or development effort. Future comparisons can evaluate other languages, runtimes, and technologies.
 
-Phase 0 defines the scope and experimental design. Application code, API schemas, database migrations, and benchmark results are pending. The [roadmap](docs/roadmap.md) describes the proposed first milestone and its approval gate.
+Phase 0 defines the laboratory and its experimental protocols. The first proposed milestone is a minimal HTTP baseline with a shared conformance suite and a CLI pilot. Review the [experiment catalog](experiments/README.md) and the [roadmap](docs/roadmap.md) for its scope and approval gate.
 
 ## Repository guide
 
 | Path | Purpose |
 | --- | --- |
-| `apps/web`, `apps/desktop` | Shared React client and proposed Tauri desktop host |
-| `backends/typescript`, `backends/rust` | Interchangeable backend implementations |
-| `packages/contracts` | Shared HTTP and WebSocket specifications and test fixtures |
-| `database` | Common migrations and deterministic seed data |
-| `benchmarks` | HTTP, real-time and authorization checks, raw results and reports |
+| `experiments` | Catalog and protocols for individual experiments |
+| `apps/web`, `apps/desktop` | Future React laboratory dashboard and proposed Tauri desktop host |
+| `backends/typescript`, `backends/rust` | Comparable implementations of selected experiments |
+| `packages/contracts` | Shared behavioral specifications, conformance cases, and fixtures |
+| `database` | Shared migrations and synthetic seeds for persistence experiments |
+| `benchmarks` | CLI drivers, checks, raw results, and reports |
 | `infra` | Local PostgreSQL configuration |
 | `docs` | Requirements, architecture, experiment design, ADRs, and learning notes |
 
-- [Requirements](docs/requirements.md) defines product scope, security requirements, and parity criteria.
+- [Requirements](docs/requirements.md) defines the experiment families, public repository rules, and parity criteria.
 - [Architecture](docs/architecture.md) describes component boundaries, contract strategy, and open decisions.
 - [Benchmark methodology](docs/methodology.md) describes proposed workloads, measurements, and evidence to keep.
-- [ADR template](docs/decisions/0000-template.md) records a decision and the evidence behind it.
+- [Scope decision](docs/decisions/0001-domain-neutral-experiments.md) records why the repository is organized around experiments.
+
+The future React dashboard can help explore experiments and compare results. Benchmark protocols will include commands that run from a terminal independently of the dashboard. Public fixtures and results must use synthetic data and exclude secrets and private information.
 
 ## Local PostgreSQL
 

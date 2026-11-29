@@ -1,0 +1,13 @@
+# Experiment catalog
+
+Each experiment has a stable ID and documents a bounded engineering question. Look up the implementation, conformance checks, commands, and evidence from its protocol as they become available. The first comparison uses TypeScript and Rust.
+
+| Experiment | Question | Status |
+| --- | --- | --- |
+| [HTTP baseline](http-baseline/README.md) | Can both backends serve an equivalent fixed response and support the same reproducible CLI workload? | Proposed for Phase 1 |
+
+## Protocols
+
+Create a directory under `experiments/` for each approved or proposed experiment. Document the question and scope, compared implementations, synthetic inputs, expected behavior, and acceptance criteria. For measurements, record the workload, environment, exact CLI commands, evidence locations, and limitations. Link shared contracts, implementation paths, and results as they are added. Use the same experiment ID across those locations.
+
+The [requirements](../docs/requirements.md#experiment-families) describe additional candidate families. Follow the [methodology](../docs/methodology.md) for measured experiments and the [roadmap](../docs/roadmap.md) for approval gates.

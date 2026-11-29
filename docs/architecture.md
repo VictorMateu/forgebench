@@ -2,43 +2,47 @@
 
 ## Goal and constraints
 
-Compare TypeScript and Rust implementations of the same VTT behavior. Both serve one React client and use the same PostgreSQL schema, migrations, fixtures, HTTP and WebSocket contracts, and black-box tests. The browser and desktop host must observe the same behavior. Phase 0 establishes these constraints and records candidates for approval.
+Compare equivalent implementations of independent engineering experiments. TypeScript and Rust are the first comparison. Each experiment defines its question, generic model, fixtures, contract, and execution protocol. Experiments can reuse infrastructure and select the components required by the question. A compiler experiment can run without a service, while a database access experiment uses an isolated copy of the shared schema and seed data.
 
-## Recommended starting point
+## Experiment layout
 
-Run one modular monolith per backend, one at a time for comparable experiments. Organize domain rules around campaign membership, scenes and tokens, and room play. Keep transport, domain rules, and persistence boundaries visible within each process. Keep the desktop host thin so the same React code can connect to either backend by configuration.
+The [scope ADR](decisions/0001-domain-neutral-experiments.md) records the decision to create [`experiments/`](../experiments/README.md) for protocols. Use a stable experiment ID to connect documentation, implementations, contracts, and evidence.
 
-| Approach | Benefits | Trade-offs |
-| --- | --- | --- |
-| Modular monolith in each backend | Fewer moving parts for local reproduction. Shared transactions can simplify state changes and room ordering. The same boundaries can be mirrored in both languages. | The process scales as a unit. Slow I/O and room contention can affect other features unless measured and controlled. |
-| Separate campaign, room, and event services | Independent deployment and scaling if measurements show isolated bottlenecks. | Extra network costs and failure modes complicate comparable measurements, authorization, ordering, and recovery. Requires more operational work. |
+| Location | Responsibility |
+| --- | --- |
+| `experiments/<id>/` | Question, protocol, and links to the implementation, contract, and evidence as they become available |
+| `backends/typescript/`, `backends/rust/` | Language-specific implementations of selected experiments |
+| `packages/contracts/` | Approved schemas, shared conformance cases, and common fixture definitions |
+| `database/`, `infra/` | Shared migrations and seeds where applicable, and reusable local infrastructure |
+| `benchmarks/` | Workload drivers, observations, and reports grouped by experiment and run |
+| `apps/web/`, `apps/desktop/` | Future shared React dashboard and candidate desktop host |
 
-A modular monolith is the recommended baseline. Start with a single backend process per run. Revisit distribution if measurements expose limits that justify it.
+Begin with direct CLI commands and use one backend process at a time for paired HTTP runs. Keep experiment modules explicit if multiple experiments later share a backend process. A different process topology can be introduced when it is part of the experiment question. Use the catalog and documented commands for discovery. Defer plugin systems and a generic runner until repeated needs justify them.
 
 ## Boundaries and data flow
 
-- **Transport** authenticates callers, validates HTTP requests and WebSocket messages, and maps domain outcomes to the shared contract.
-- **Domain** applies membership, visibility, dice, token movement, and turn rules. Its decisions are independent of HTTP or WebSocket frameworks.
-- **Persistence** stores and reads state using the shared migrations and parameterized queries. Each implementation owns its adapter. Use isolated copies of the same seed data for experiments.
-- **Infrastructure** owns process configuration, PostgreSQL connectivity, and observability. Record instrumentation and logging settings for each run.
+- **Transport** validates untrusted input, authenticates callers where applicable, and maps domain outcomes to the shared contract.
+- **Domain** owns the experiment invariants and state transitions, independent of transport frameworks.
+- **Persistence** uses shared migrations and parameterized queries when a comparison includes a database. Each implementation owns its adapter. Start paired runs with equivalent, isolated copies of the synthetic seed data.
+- **Infrastructure** owns process configuration, service connectivity, and observability. Record instrumentation and logging settings for each run.
 
-A player submitting a token move sends intent over the transport. The backend derives the actor from verified credentials, checks campaign and room membership and control of the token, and applies the game rules before committing. Clients receive only the resulting information they are allowed to see. The same checks apply to room subscription and recovery. A campaign ID in a request is untrusted input.
-
-Permission changes must take effect for existing subscriptions and on reconnect. Plan shared negative cases for cross-campaign access, unauthorized moves and subscriptions, client-supplied dice outcomes, and disclosure of hidden state in live delivery or recovery. The database service uses a bootstrap administrator for local setup. Application permissions and migration roles need a separate decision before connecting application code.
+For a stateful, tenant-scoped experiment, the server derives the actor from verified credentials and validates access to the requested tenant and record before applying a transition. Apply current permissions to direct reads, live updates, and recovery. The local database service uses a bootstrap administrator. Choose least-privilege application and migration roles before adding a database-backed implementation.
 
 ## Shared contract strategy
 
-Store the approved HTTP and WebSocket contracts in `packages/contracts`. Propose OpenAPI for HTTP routes, payloads, and error responses, with JSON Schema for WebSocket commands, acknowledgements, errors, events, and snapshots. Select spec versions and validate tool support in both languages before adopting them. Keep representative valid and invalid fixtures shared across both backends and run the same black-box cases against each. Generated types can assist clients and servers, while runtime validation remains mandatory for incoming data.
+Store approved behavioral contracts and conformance cases in `packages/contracts/`, identified by experiment. OpenAPI remains the candidate for HTTP contracts and JSON Schema for WebSocket messages and other serialized inputs where useful. Validate spec versions and tool support for the implementations being compared before adoption. Keep representative valid and invalid fixtures shared and run the same black-box cases against each implementation. Generated types can assist clients and servers, while runtime validation remains mandatory for untrusted inputs.
 
-Document supported versions, validation rules, error codes, and compatibility behavior next to each schema. WebSocket messages should carry a message type and explicit schema version. Define a command identifier so a client can correlate acknowledgement and retry after an ambiguous disconnect. Deduplication scope and lifetime, unknown message behavior, version negotiation, and error payloads still need agreement. Contract changes require approval before adoption.
+Document supported versions, validation rules, error codes, and compatibility behavior with each applicable schema. Where a real-time experiment supports mutation and recovery, define event types and versions, ordering scope, acknowledgement and retry semantics, and how a snapshot and subsequent events share a recovery boundary. Evaluate checkpoint retention, deduplication, and current permissions for resume before choosing a design. Avoid leaking restricted activity through recovery metadata. Contract changes require approval before adoption.
 
-Commit room updates in a deterministic order within each room. The protocol must specify how clients resume from a checkpoint and how a fresh authorized snapshot is obtained if recovery cannot continue from that checkpoint. Snapshot and subsequent events must agree on a recovery boundary so intervening changes are represented. Compare an opaque recovery cursor and ordering scoped to the authorized stream. Both need to avoid exposing hidden activity through metadata or gaps. Decide event retention, durability, and retry semantics before implementing recovery.
+## Future dashboard
+
+The shared React dashboard can read catalog and result metadata and interact with a selected backend through approved, bounded interfaces. Keep benchmarking commands usable from the CLI and record experiment inputs so an interactive demonstration can be reproduced where applicable. The web interface may display results and configure supported inputs. Its API surface excludes arbitrary shell execution. Evaluate a thin Tauri host independently when a desktop experiment calls for it.
 
 ## Candidate toolchains
 
 | Area | Candidates |
 | --- | --- |
-| Shared client | React, TypeScript, Vite, PixiJS |
+| Dashboard and graphics | React, TypeScript, Vite, PixiJS |
 | Desktop | Tauri 2 |
 | TypeScript backend | Node.js, Fastify, Drizzle ORM, Zod |
 | Rust backend | Stable Rust, Axum, Tokio, SQLx, Serde |
@@ -51,11 +55,10 @@ Before adoption, check supported runtime and framework versions, OS and desktop 
 
 | Area | What needs approval or evidence |
 | --- | --- |
-| Backend baseline | Approve the initial modular monolith and first runtime/framework versions. Check build and test compatibility. |
-| Identity and access | Choose session or token handling for browser, desktop, and WebSocket clients. Define role and object permissions, revocation, and the database privilege model. |
-| HTTP contracts | Agree on the first route, supported OpenAPI version, compatibility rules, and error shape. |
-| Room synchronization | Choose the ordering and persistence model, recovery cursor, retention, idempotency, and how to enforce current permissions on replay. Define concurrency, slow-client, and resource limits. |
-| Client integration | Verify Tauri platform prerequisites and the need for PixiJS when introducing maps. |
-| Study design | Approve workload parameters and run acceptance criteria after a pilot. Select the environment and process measurements before collecting comparable results. |
+| HTTP baseline | Approve the initial contract and tool choices. Verify runtime, framework, and test tooling compatibility. |
+| Persistence and identity | Choose database isolation and roles, authentication mechanisms, revocation behavior, and tenant and object permissions for the selected experiments. |
+| Real-time experiments | Choose the ordering and consistency model, recovery semantics, and resource limits for the selected workload. |
+| Dashboard and desktop | Decide how to expose catalog and result metadata when the dashboard is approved. Verify Tauri platform prerequisites and evaluate PixiJS for a selected rendering workload. |
+| Study design | Approve the comparison environment, workload parameters, and acceptance criteria before measured trials. Use a pilot to check that the protocol is feasible. |
 
-Phase 0 assumes local development, one backend instance per comparison run, and deterministic fixtures for comparable state. Use an [ADR](decisions/0000-template.md) for significant decisions and consult the [roadmap](roadmap.md) for approval boundaries.
+Phase 0 assumes local execution for the first pilot and deterministic synthetic fixtures where they support comparison. Use the [ADR template](decisions/0000-template.md) for significant decisions and consult the [roadmap](roadmap.md) for approval boundaries.

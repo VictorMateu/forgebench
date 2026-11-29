@@ -1,6 +1,6 @@
 ---
 name: security-review
-description: Review application security, authentication, authorization, input validation, WebSocket security, and multiplayer game-state integrity. Use for security-sensitive changes and threat modeling.
+description: Review application security, authentication, authorization, input validation, WebSocket security, tenant isolation, and state integrity. Use for security-sensitive changes and threat modeling.
 ---
 
 # Security Review
@@ -13,22 +13,23 @@ description: Review application security, authentication, authorization, input v
 4. Review input validation and data exposure.
 5. Review persistence and secret handling.
 6. Review WebSocket event authorization.
-7. Review game-state manipulation risks.
+7. Review unauthorized state changes and violations of invariants.
 8. Identify vulnerabilities and mitigations.
 9. Add negative tests for relevant threats.
 10. Document residual risks.
 
-## VTT-Specific Threats
+## Threats to Consider
 
-- Unauthorized access to DM-only information
-- Cross-campaign data access
-- Token movement manipulation
-- Client-controlled dice outcomes
+- Unauthorized access to restricted records and event payloads
+- Cross-tenant data access
+- Unauthorized state changes
+- Predictable randomness or client-supplied outcomes for server-generated values
 - Event replay and duplicate actions
-- Unauthorized room subscriptions
+- Unauthorized stream subscriptions
 - Information leaks during reconnection
 - Resource exhaustion from oversized messages
-- Unsafe file uploads
+- Unsafe processing of untrusted files
+- Secrets or private information in public artifacts
 
 ## Required Output
 

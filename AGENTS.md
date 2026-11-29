@@ -5,7 +5,8 @@
 Build a reproducible engineering laboratory for
 evaluating technology choices using evidence.
 
-The current case study is a multiplayer RPG VTT.
+Use independent, domain-neutral experiments with synthetic data.
+The initial comparison is TypeScript and Rust.
 
 Correctness, security, reproducibility, and learning
 take priority over implementation speed.
@@ -33,13 +34,14 @@ decisions, scope changes, and phase transitions.
 
 ## Repository Structure
 
-- apps/web: shared React frontend
+- apps/web: shared React laboratory dashboard
 - apps/desktop: Tauri application
 - backends/typescript: Node.js implementation
 - backends/rust: Rust implementation
-- packages/contracts: shared API specifications
+- experiments: experiment catalog and protocols
+- packages/contracts: shared specifications and conformance cases
 - database: schema and migrations
-- benchmarks: experiments and measurements
+- benchmarks: drivers, raw measurements, and reports
 - docs: architecture, methodology, and ADRs
 
 ## Before Starting Work
@@ -61,7 +63,7 @@ For significant changes, provide a short plan first.
 - Prefer domain-oriented modules.
 - Avoid speculative abstractions.
 - Avoid introducing unnecessary dependencies.
-- Keep both backends behaviorally equivalent.
+- Keep implementations of each comparison behaviorally equivalent.
 - Preserve backwards compatibility unless approved.
 
 ## Rust Rules
@@ -86,12 +88,12 @@ For significant changes, provide a short plan first.
 - Use exhaustive checks where appropriate.
 - Avoid hidden global mutable state.
 
-## Multiplayer Rules
+## Real-Time Experiment Rules
 
-- The server is authoritative.
-- Clients send commands, not trusted state.
-- Validate identity, permissions, and game rules.
-- Keep event ordering deterministic per room.
+- Define the source of authoritative state for each experiment.
+- For server-authoritative state, clients submit commands for validation.
+- Validate identity, permissions, and experiment invariants.
+- Keep event ordering deterministic within each ordered stream.
 - Define reconnect and resynchronization behavior.
 - Never expose hidden information to unauthorized
   clients.
@@ -103,6 +105,7 @@ For significant changes, provide a short plan first.
 - Enforce object-level authorization.
 - Use least-privilege permissions.
 - Never expose secrets in source code or logs.
+- Publish only synthetic data and artifacts free of private information.
 - Add negative authorization tests.
 - Do not execute arbitrary user-provided code.
 - Use vetted cryptographic primitives.
@@ -123,7 +126,7 @@ For significant changes, provide a short plan first.
 
 ## Testing Rules
 
-Add tests for:
+Add tests for applicable behavior:
 - Successful behavior
 - Invalid inputs
 - Unauthorized actions

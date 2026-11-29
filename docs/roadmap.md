@@ -1,17 +1,19 @@
 # Roadmap
 
-Each phase transition requires approval. Phase 0 documents the study and prepares the workspace. The later phases describe proposed work.
+Each phase transition requires approval. Phase 0 prepares the laboratory and its protocols. Later work is proposed and can be prioritized by the question and dependencies of each experiment.
 
 | Phase | Proposed work | Exit criteria |
 | --- | --- | --- |
-| 0. Foundation | Establish layout, requirements, architecture and contract proposals, benchmark methodology, ADR template, and local PostgreSQL configuration. | Required paths are present, documentation is internally consistent, and Compose configuration validates. Review open decisions and the first milestone before authorizing implementation. |
-| 1. Backend baseline | Establish minimal interchangeable HTTP services and shared tests. | The same contract assertions pass for both backends in a reproducible local setup. |
-| 2. Persistence and access | Introduce the shared schema, seed data, membership and role enforcement, and campaign-scoped reads. | Both backends pass shared functional and negative authorization tests. |
-| 3. Multiplayer behavior | Add rooms, characters and entities, maps and tokens, dice, combat, chat, and WebSocket state recovery in equivalent slices. | Both backends pass ordering, retry, reconnect, and visibility cases. The shared React client can switch backends. |
-| 4. Client validation and experiments | Exercise the browser and desktop clients, run approved workloads, and compare performance and development effort. | Commands, raw evidence, limits, and interpretation are reproducible and reviewable. |
+| 0. Laboratory foundation | Define the domain-neutral scope, document the architecture and methodology, and establish the experiment catalog. | Required paths are present, documentation is internally consistent, and the local Compose configuration validates. |
+| 1. First comparison | Run the TypeScript and Rust HTTP baseline through a shared conformance suite and a local CLI pilot. | Both implementations pass the same suite, and a clean checkout can reproduce the pilot and its evidence layout. |
+| Later experiments | Select independent protocols for types and validation, persistence and security, concurrency and real-time behavior, and other [experiment families](requirements.md#experiment-families). | Each approved protocol has defined equivalence, reproducible commands, and an interpretation appropriate to its evidence. |
+| Later dashboard and desktop | Explore a shared React laboratory dashboard and desktop hosting when experiments need interactive views. | The dashboard uses bounded interfaces. Benchmarks remain independently reproducible from the CLI. |
 
-## Proposed first milestone
+## Proposed Phase 1
 
-Approve a small Phase 1 milestone for one lightweight HTTP route. Verify Node.js/Fastify and Rust/Axum compatibility, agree on a candidate `GET /health` contract, then implement it in both backends. Use one shared smoke test to verify the same status, content type, and payload against each service. Document the build and run commands and the exact toolchain versions. The milestone ends when the same smoke test passes from a clean checkout against each backend. PostgreSQL integration, authentication, WebSockets, and the client belong to later work.
+1. Approve the phase and the [HTTP baseline protocol](../experiments/http-baseline/README.md). Confirm the contract and required dependencies, then verify and record compatible Node.js/Fastify and Rust/Axum versions and the chosen test and load tools.
+2. Implement the approved fixed HTTP response in each backend. Use one shared black-box suite to verify status, media type, and payload against each service.
+3. Document build, startup, test, and pilot commands from a clean checkout. Use the same CLI workload against each backend in turn. Keep configuration, versions, environment metadata, and raw tool output under the same experiment ID.
+4. Exit when both implementations pass conformance and the documented pilot can be reproduced. Record observed limitations and use the pilot to plan any later measured comparison.
 
-Review [the open decisions](architecture.md#assumptions-and-open-decisions) and approve the phase transition, required dependencies, and first contract before implementation.
+The milestone is scoped to HTTP and the CLI pilot. Database access, authentication, WebSockets, and the dashboard have separate experiment decisions. Review [the open decisions](architecture.md#assumptions-and-open-decisions) before authorizing implementation.

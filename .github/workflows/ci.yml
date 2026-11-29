@@ -23,6 +23,7 @@ jobs:
             AGENTS.md README.md .gitignore .env.example .github/workflows/ci.yml
             docs/{requirements,architecture,methodology,roadmap}.md
             docs/decisions/0000-template.md
+            experiments/README.md
             .agents/skills/{architecture-review,benchmark-engineering,security-review,rust-mentoring}/SKILL.md
             infra/docker-compose.yml
           )
