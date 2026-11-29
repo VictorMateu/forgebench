@@ -1,0 +1,15 @@
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Application dependencies and generated output
+node_modules/
+dist/
+target/
+coverage/
+
+# Local editor and OS files
+.idea/
+.DS_Store
+Thumbs.db

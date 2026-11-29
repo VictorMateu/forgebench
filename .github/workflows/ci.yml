@@ -1,0 +1,42 @@
+name: Repository checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repository:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Check repository structure
+        shell: bash
+        run: |
+          set -euo pipefail
+          required_files=(
+            AGENTS.md README.md .gitignore .env.example .github/workflows/ci.yml
+            docs/{requirements,architecture,methodology,roadmap}.md
+            docs/decisions/0000-template.md
+            .agents/skills/{architecture-review,benchmark-engineering,security-review,rust-mentoring}/SKILL.md
+            infra/docker-compose.yml
+          )
+          required_directories=(
+            apps/{web,desktop} backends/{typescript,rust} packages/contracts
+            database/{migrations,seeds} benchmarks/{load,realtime,security,reports} docs/learning
+          )
+          for path in "${required_files[@]}"; do
+            test -s "$path" || { echo "Missing or empty file: $path"; exit 1; }
+          done
+          for path in "${required_directories[@]}"; do
+            test -d "$path" || { echo "Missing directory: $path"; exit 1; }
+          done
+      - name: Validate local PostgreSQL configuration
+        env:
+          POSTGRES_PASSWORD: config-validation-only
+        run: docker compose --env-file .env.example -f infra/docker-compose.yml config --quiet
