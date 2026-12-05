@@ -34,7 +34,9 @@ The first segment yielded 110 usable trials before a user-requested pause and ho
 - [Segment manifest](linux-wsl2-8e39c8c/segment-manifest.json) identifies the resumed runs and excluded partial trial. The local session also holds Docker build inputs, execution logs, host snapshots, and recovery scripts.
 - [Verification](linux-wsl2-8e39c8c/verification.json) records the trial checks. The [SHA-256 manifest](linux-wsl2-8e39c8c/raw-http.sha256) identifies the 180 compressed HTTP files by run ID and checksum.
 
-The raw session is stored locally at `benchmarks/reports/exp-001/session-4aacd7ba-6538-4d57-8037-85e180677a5c/` in the measurement worktree and is Git-ignored. k6 emitted multiple NDJSON measurement points per request, including duration, waiting, sending and receiving times, and request outcomes. Across 184,191,001 requests, the 180 gzip files occupy 22,090,338,506 bytes (22.09 GB). The load script discards response bodies. Warmup and resource summaries are stored separately.
+The session was collected at `benchmarks/reports/exp-001/session-4aacd7ba-6538-4d57-8037-85e180677a5c/` in the measurement worktree. k6 emitted multiple NDJSON measurement points per request, including duration, waiting, sending and receiving times, and request outcomes. The 180 finished gzip files occupied 22,090,338,506 bytes (22.09 GB). The load script discards response bodies.
+
+The local HTTP point streams were removed to recover disk space after the complete per-trial metrics, conformance results, and checksums were committed. The cleanup removed 180 complete streams, one partial stream, and the two stopped measurement containers that held duplicate streams. The checksum manifest now records the original files for provenance. The local session retains the k6 summaries, Linux resource samples, logs, and per-trial results. Request-level reanalysis requires a new capture.
 
 ### Results
 
