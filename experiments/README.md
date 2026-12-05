@@ -4,7 +4,7 @@ Each experiment has a stable ID and documents a bounded engineering question. Lo
 
 | Experiment | Question | Status |
 | --- | --- | --- |
-| [EXP-001 HTTP API & Runtime Validation](exp-001/README.md) | How do equivalent TypeScript and Rust HTTP APIs differ in correctness, guarantees, performance, resource use, and developer experience? | Implemented. Controlled measurements pending. |
+| [EXP-001 HTTP API & Runtime Validation](exp-001/README.md) | How do equivalent TypeScript and Rust HTTP APIs differ in correctness, guarantees, performance, resource use, and developer experience? | Implemented and measured locally. See the [WSL2 benchmark and follow-up reports](../benchmarks/reports/exp-001/README.md). |
 
 ## Protocols
 
