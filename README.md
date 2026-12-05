@@ -1,14 +1,12 @@
 # ForgeBench
 
-ForgeBench is a public engineering laboratory for evaluating languages, frameworks, architectures, and infrastructure through independent, reproducible experiments. The initial comparisons pair TypeScript and Rust using synthetic data and equivalent workloads. Each experiment asks a bounded question about guarantees, correctness, security, performance, concurrency, or development effort. Future comparisons can evaluate other languages, runtimes, and technologies.
-
-The developer selects each experiment independently. See the [experiment catalog](experiments/README.md) and [roadmap](docs/roadmap.md).
+ForgeBench is a public engineering laboratory for evaluating languages, frameworks, architectures, and infrastructure. It uses synthetic data, equivalent workloads, and reproducible measurements to document trade-offs in correctness, security, and performance.
 
 ## Repository guide
 
 | Path | Purpose |
 | --- | --- |
-| `experiments` | Catalog and protocols for individual experiments |
+| [Experiment catalog](experiments/README.md) | Protocols and status of individual experiments |
 | `apps/web`, `apps/desktop` | Future React laboratory dashboard and proposed Tauri desktop host |
 | `backends/typescript`, `backends/rust` | Comparable implementations of selected experiments |
 | `packages/contracts` | Shared behavioral specifications, conformance cases, and fixtures |
