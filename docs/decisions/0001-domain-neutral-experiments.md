@@ -24,7 +24,7 @@ All three layouts can support equivalent workloads and isolated data. A document
 
 Adopt independent experiment protocols and synthetic data as the public scope. Add `experiments/<id>/` for protocols and use an experiment ID to connect each protocol to its implementations, shared contracts and tests, and raw CLI evidence. Keep existing backend, benchmark, database, and infrastructure paths. Use direct commands and shared conformance cases to start, with an optional React dashboard for exploring experiments and results.
 
-This decision records the scope and layout. The [Phase 1 proposal](../roadmap.md#proposed-phase-1), starting contract, and tool choices each follow the repository approval boundaries.
+This decision records the scope and layout. The original [HTTP baseline proposal](../../experiments/http-baseline/README.md), starting contract, and tool choices each follow the repository approval boundaries. [ADR 0002](0002-exp-001-http-validation.md) records the first selected experiment.
 
 ## Consequences
 

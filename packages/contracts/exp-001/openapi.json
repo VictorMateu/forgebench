@@ -1,0 +1,598 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "ForgeBench EXP-001 HTTP API",
+    "version": "1.0.0",
+    "description": "Local synthetic experiment. Error bodies contain stable codes and messages. Authentication and authorization are outside this experiment's scope."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3000"
+    }
+  ],
+  "x-max-body-bytes": 4096,
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "description": "Ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/items": {
+      "get": {
+        "operationId": "listItems",
+        "description": "Returns a page sorted by lowercase UUID ascending. Totals describe the snapshot used to form the page. Offsets at or beyond the end return an empty page.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "description": "Canonical unsigned decimal. Unknown or repeated parameters are rejected."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0
+            },
+            "description": "Canonical unsigned decimal. Leading zeros are rejected unless the value is zero."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createItem",
+        "description": "The server assigns a UUID and sets both UTC timestamps.",
+        "requestBody": {
+          "required": true,
+          "description": "UTF-8 JSON. The body is limited to 4096 bytes. The interoperable JSON subset uses unique object keys, Unicode scalar strings, finite numbers, and up to 64 nested containers.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateItem"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "Location": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "pattern": "^/items/[0-9a-f-]{36}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Item"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/items/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/ItemId"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getItem",
+        "responses": {
+          "200": {
+            "description": "Item",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Item"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateItem",
+        "description": "A partial update is atomic. Omitted fields are preserved. Inactive items have quantity zero. The resulting state must satisfy the invariant. createdAt is immutable and updatedAt is nondecreasing. A rejected update leaves state unchanged.",
+        "requestBody": {
+          "required": true,
+          "description": "UTF-8 JSON. The body is limited to 4096 bytes. The interoperable JSON subset uses unique object keys, Unicode scalar strings, finite numbers, and up to 64 nested containers.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchItem"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Item"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteItem",
+        "responses": {
+          "204": {
+            "description": "Deleted. Empty body."
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ItemId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      },
+      "Item": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "description", "quantity", "status", "createdAt", "updatedAt"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ItemId"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "[^\\u0009-\\u000D\\u0020]",
+            "description": "At least one character other than ASCII whitespace. Lengths count Unicode scalar values."
+          },
+          "description": {
+            "type": ["string", "null"],
+            "maxLength": 256,
+            "description": "Omission on create stores null. Omission on update preserves the existing value. Null clears the value."
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "JSON numbers use finite IEEE 754 binary64 semantics. Equivalent integer-valued forms such as 1.0 and 1e0 are accepted."
+          },
+          "status": {
+            "type": "string",
+            "enum": ["active", "inactive"]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": ["status"],
+              "properties": {
+                "status": {
+                  "const": "inactive"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "quantity": {
+                  "const": 0
+                }
+              }
+            }
+          }
+        ]
+      },
+      "CreateItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "quantity", "status"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "[^\\u0009-\\u000D\\u0020]",
+            "description": "At least one character other than ASCII whitespace. Lengths count Unicode scalar values."
+          },
+          "description": {
+            "type": ["string", "null"],
+            "maxLength": 256,
+            "description": "Omission on create stores null. Omission on update preserves the existing value. Null clears the value."
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "JSON numbers use finite IEEE 754 binary64 semantics. Equivalent integer-valued forms such as 1.0 and 1e0 are accepted."
+          },
+          "status": {
+            "type": "string",
+            "enum": ["active", "inactive"]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": ["status"],
+              "properties": {
+                "status": {
+                  "const": "inactive"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "quantity": {
+                  "const": 0
+                }
+              }
+            }
+          }
+        ]
+      },
+      "PatchItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "[^\\u0009-\\u000D\\u0020]",
+            "description": "At least one character other than ASCII whitespace. Lengths count Unicode scalar values."
+          },
+          "description": {
+            "type": ["string", "null"],
+            "maxLength": 256,
+            "description": "Omission on create stores null. Omission on update preserves the existing value. Null clears the value."
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "JSON numbers use finite IEEE 754 binary64 semantics. Equivalent integer-valued forms such as 1.0 and 1e0 are accepted."
+          },
+          "status": {
+            "type": "string",
+            "enum": ["active", "inactive"]
+          }
+        },
+        "minProperties": 1,
+        "allOf": [
+          {
+            "if": {
+              "required": ["status"],
+              "properties": {
+                "status": {
+                  "const": "inactive"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "quantity": {
+                  "const": 0
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ItemPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items", "total", "limit", "offset"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            },
+            "maxItems": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        }
+      },
+      "Health": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status"],
+        "properties": {
+          "status": {
+            "const": "ok"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["code", "message"],
+                "properties": {
+                  "code": {
+                    "const": "INVALID_ID"
+                  },
+                  "message": {
+                    "const": "Invalid item identifier"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["code", "message"],
+                "properties": {
+                  "code": {
+                    "const": "INVALID_QUERY"
+                  },
+                  "message": {
+                    "const": "Invalid pagination query"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["code", "message"],
+                "properties": {
+                  "code": {
+                    "const": "INVALID_REQUEST"
+                  },
+                  "message": {
+                    "const": "Request validation failed"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["code", "message"],
+                "properties": {
+                  "code": {
+                    "const": "INVALID_JSON"
+                  },
+                  "message": {
+                    "const": "Malformed JSON body"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["code", "message"],
+                "properties": {
+                  "code": {
+                    "const": "NOT_FOUND"
+                  },
+                  "message": {
+                    "const": "Resource not found"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["code", "message"],
+                "properties": {
+                  "code": {
+                    "const": "BODY_TOO_LARGE"
+                  },
+                  "message": {
+                    "const": "Request body exceeds 4096 bytes"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["code", "message"],
+                "properties": {
+                  "code": {
+                    "const": "UNSUPPORTED_MEDIA_TYPE"
+                  },
+                  "message": {
+                    "const": "Content-Type must be application/json"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["code", "message"],
+                "properties": {
+                  "code": {
+                    "const": "INTERNAL_ERROR"
+                  },
+                  "message": {
+                    "const": "Internal server error"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "Invalid identifier, query, JSON, fields, or item invariant.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error404": {
+        "description": "Resource not found.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error413": {
+        "description": "Request body exceeds the byte limit.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error415": {
+        "description": "An application/json Content-Type is required.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error500": {
+        "description": "Internal server error.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}

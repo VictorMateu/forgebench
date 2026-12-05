@@ -8,7 +8,7 @@ Define a question and comparison unit for each experiment. Identify what varies,
 
 | Scenario | Workload | Checks and measurements |
 | --- | --- | --- |
-| [HTTP process baseline](../experiments/http-baseline/README.md) | Read a lightweight endpoint with a fixed response. Use k6 as the HTTP load tool candidate. | Confirm response parity. Measure cold readiness time separately from warm request latency, throughput, and process cost. |
+| [HTTP process baseline](../experiments/exp-001/README.md#workloads) | Read a lightweight endpoint with a fixed response using k6. | Confirm response parity. Measure readiness time separately from warm request latency, throughput, and process cost. |
 | Validation and serialization | Submit identical valid, malformed, and boundary-case synthetic records. | Compare accepted inputs and error semantics. Record compile-time guarantees separately from runtime behavior. |
 | Database access | Read generated records using the same query semantics, data volumes, and request mix. | Verify result parity. Measure request latency, throughput, and time spent in database calls. |
 | Real-time updates | Send a deterministic sequence of versioned record updates with the same client counts, sender rates, and fan-out. | Assert authorized state and event order. Measure acknowledgement latency, time to observe committed updates, and completed deliveries per second. |

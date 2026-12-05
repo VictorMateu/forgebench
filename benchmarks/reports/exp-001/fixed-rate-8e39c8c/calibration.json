@@ -1,0 +1,801 @@
+{
+    "includedInComparison":  false,
+    "cases":  [
+                  {
+                      "workload":  "health",
+                      "backend":  "typescript",
+                      "phase":  "warmup",
+                      "durationSeconds":  5,
+                      "targetRequestsPerSecond":  5000,
+                      "preAllocatedVUs":  128,
+                      "outcome":  "VU limit caused dropped iterations",
+                      "summary":  {
+                                      "metrics":  {
+                                                      "http_req_blocked":  {
+                                                                               "type":  "trend",
+                                                                               "contains":  "time",
+                                                                               "values":  {
+                                                                                              "count":  24928,
+                                                                                              "p(50)":  0.003275,
+                                                                                              "p(95)":  0.005729949999999993,
+                                                                                              "p(99)":  0.019343689999999976
+                                                                                          }
+                                                                           },
+                                                      "http_req_connecting":  {
+                                                                                  "type":  "trend",
+                                                                                  "contains":  "time",
+                                                                                  "values":  {
+                                                                                                 "p(99)":  0,
+                                                                                                 "count":  24928,
+                                                                                                 "p(50)":  0,
+                                                                                                 "p(95)":  0
+                                                                                             }
+                                                                              },
+                                                      "http_req_failed":  {
+                                                                              "contains":  "default",
+                                                                              "values":  {
+                                                                                             "rate":  0,
+                                                                                             "passes":  0,
+                                                                                             "fails":  24928
+                                                                                         },
+                                                                              "thresholds":  {
+                                                                                                 "rate==0":  {
+                                                                                                                 "ok":  true
+                                                                                                             }
+                                                                                             },
+                                                                              "type":  "rate"
+                                                                          },
+                                                      "http_req_sending":  {
+                                                                               "type":  "trend",
+                                                                               "contains":  "time",
+                                                                               "values":  {
+                                                                                              "count":  24928,
+                                                                                              "p(50)":  0.010651500000000001,
+                                                                                              "p(95)":  0.06398865000000001,
+                                                                                              "p(99)":  0.10946178999999995
+                                                                                          }
+                                                                           },
+                                                      "http_req_waiting":  {
+                                                                               "contains":  "time",
+                                                                               "values":  {
+                                                                                              "p(50)":  0.157524,
+                                                                                              "p(95)":  0.4212599999999993,
+                                                                                              "p(99)":  3.7262579399999973,
+                                                                                              "count":  24928
+                                                                                          },
+                                                                               "type":  "trend"
+                                                                           },
+                                                      "http_req_tls_handshaking":  {
+                                                                                       "type":  "trend",
+                                                                                       "contains":  "time",
+                                                                                       "values":  {
+                                                                                                      "count":  24928,
+                                                                                                      "p(50)":  0,
+                                                                                                      "p(95)":  0,
+                                                                                                      "p(99)":  0
+                                                                                                  }
+                                                                                   },
+                                                      "http_req_receiving":  {
+                                                                                 "type":  "trend",
+                                                                                 "contains":  "time",
+                                                                                 "values":  {
+                                                                                                "count":  24928,
+                                                                                                "p(50)":  0.035469,
+                                                                                                "p(95)":  0.07886054999999999,
+                                                                                                "p(99)":  0.12176835999999994
+                                                                                            }
+                                                                             },
+                                                      "iterations":  {
+                                                                         "type":  "counter",
+                                                                         "contains":  "default",
+                                                                         "values":  {
+                                                                                        "count":  24928,
+                                                                                        "rate":  4982.915228196458
+                                                                                    }
+                                                                     },
+                                                      "vus":  {
+                                                                  "type":  "gauge",
+                                                                  "contains":  "default",
+                                                                  "values":  {
+                                                                                 "value":  1,
+                                                                                 "min":  1,
+                                                                                 "max":  2
+                                                                             }
+                                                              },
+                                                      "data_received":  {
+                                                                            "contains":  "data",
+                                                                            "values":  {
+                                                                                           "count":  4636608,
+                                                                                           "rate":  926822.2324445412
+                                                                                       },
+                                                                            "type":  "counter"
+                                                                        },
+                                                      "vus_max":  {
+                                                                      "type":  "gauge",
+                                                                      "contains":  "default",
+                                                                      "values":  {
+                                                                                     "value":  128,
+                                                                                     "min":  128,
+                                                                                     "max":  128
+                                                                                 }
+                                                                  },
+                                                      "data_sent":  {
+                                                                        "type":  "counter",
+                                                                        "contains":  "data",
+                                                                        "values":  {
+                                                                                       "count":  1919456,
+                                                                                       "rate":  383684.47257112723
+                                                                                   }
+                                                                    },
+                                                      "http_req_duration":  {
+                                                                                "type":  "trend",
+                                                                                "contains":  "time",
+                                                                                "values":  {
+                                                                                               "count":  24928,
+                                                                                               "p(50)":  0.220413,
+                                                                                               "p(95)":  0.4760833999999993,
+                                                                                               "p(99)":  3.9065496699999733
+                                                                                           }
+                                                                            },
+                                                      "http_req_duration{expected_response:true}":  {
+                                                                                                        "values":  {
+                                                                                                                       "count":  24928,
+                                                                                                                       "p(50)":  0.220413,
+                                                                                                                       "p(95)":  0.4760833999999993,
+                                                                                                                       "p(99)":  3.9065496699999733
+                                                                                                                   },
+                                                                                                        "type":  "trend",
+                                                                                                        "contains":  "time"
+                                                                                                    },
+                                                      "iteration_duration":  {
+                                                                                 "type":  "trend",
+                                                                                 "contains":  "time",
+                                                                                 "values":  {
+                                                                                                "p(95)":  0.56126225,
+                                                                                                "p(99)":  3.988787639999999,
+                                                                                                "count":  24928,
+                                                                                                "p(50)":  0.285732
+                                                                                            }
+                                                                             },
+                                                      "dropped_iterations":  {
+                                                                                 "type":  "counter",
+                                                                                 "contains":  "default",
+                                                                                 "values":  {
+                                                                                                "rate":  14.59213782326466,
+                                                                                                "count":  73
+                                                                                            }
+                                                                             },
+                                                      "http_reqs":  {
+                                                                        "type":  "counter",
+                                                                        "contains":  "default",
+                                                                        "values":  {
+                                                                                       "count":  24928,
+                                                                                       "rate":  4982.915228196458
+                                                                                   }
+                                                                    }
+                                                  },
+                                      "root_group":  {
+                                                         "groups":  [
+
+                                                                    ],
+                                                         "checks":  [
+
+                                                                    ],
+                                                         "name":  "",
+                                                         "path":  "",
+                                                         "id":  "d41d8cd98f00b204e9800998ecf8427e"
+                                                     },
+                                      "options":  {
+                                                      "summaryTrendStats":  [
+                                                                                "count",
+                                                                                "p(50)",
+                                                                                "p(95)",
+                                                                                "p(99)"
+                                                                            ],
+                                                      "summaryTimeUnit":  "",
+                                                      "noColor":  false
+                                                  },
+                                      "state":  {
+                                                    "isStdErrTTY":  false,
+                                                    "testRunDurationMs":  5002.693977,
+                                                    "isStdOutTTY":  false
+                                                }
+                                  }
+                  },
+                  {
+                      "workload":  "health",
+                      "backend":  "rust",
+                      "phase":  "warmup",
+                      "durationSeconds":  5,
+                      "targetRequestsPerSecond":  5000,
+                      "preAllocatedVUs":  512,
+                      "outcome":  "Request count exceeded the one-request calibration allowance",
+                      "summary":  {
+                                      "metrics":  {
+                                                      "iteration_duration":  {
+                                                                                 "type":  "trend",
+                                                                                 "contains":  "time",
+                                                                                 "values":  {
+                                                                                                "count":  25003,
+                                                                                                "p(50)":  0.247057,
+                                                                                                "p(95)":  0.49396179999999984,
+                                                                                                "p(99)":  16.674605239999984
+                                                                                            }
+                                                                             },
+                                                      "http_req_blocked":  {
+                                                                               "type":  "trend",
+                                                                               "contains":  "time",
+                                                                               "values":  {
+                                                                                              "p(99)":  4.4752371599999945,
+                                                                                              "count":  25003,
+                                                                                              "p(50)":  0.00343,
+                                                                                              "p(95)":  0.006839799999999996
+                                                                                          }
+                                                                           },
+                                                      "http_req_failed":  {
+                                                                              "type":  "rate",
+                                                                              "contains":  "default",
+                                                                              "values":  {
+                                                                                             "passes":  0,
+                                                                                             "fails":  25003,
+                                                                                             "rate":  0
+                                                                                         },
+                                                                              "thresholds":  {
+                                                                                                 "rate==0":  {
+                                                                                                                 "ok":  true
+                                                                                                             }
+                                                                                             }
+                                                                          },
+                                                      "data_received":  {
+                                                                            "type":  "counter",
+                                                                            "contains":  "data",
+                                                                            "values":  {
+                                                                                           "rate":  614741.806351461,
+                                                                                           "count":  3075369
+                                                                                       }
+                                                                        },
+                                                      "vus_max":  {
+                                                                      "type":  "gauge",
+                                                                      "contains":  "default",
+                                                                      "values":  {
+                                                                                     "value":  512,
+                                                                                     "min":  512,
+                                                                                     "max":  512
+                                                                                 }
+                                                                  },
+                                                      "iterations":  {
+                                                                         "values":  {
+                                                                                        "count":  25003,
+                                                                                        "rate":  4997.900864646024
+                                                                                    },
+                                                                         "type":  "counter",
+                                                                         "contains":  "default"
+                                                                     },
+                                                      "data_sent":  {
+                                                                        "type":  "counter",
+                                                                        "contains":  "data",
+                                                                        "values":  {
+                                                                                       "count":  1925231,
+                                                                                       "rate":  384838.3665777439
+                                                                                   }
+                                                                    },
+                                                      "http_req_sending":  {
+                                                                               "contains":  "time",
+                                                                               "values":  {
+                                                                                              "count":  25003,
+                                                                                              "p(50)":  0.010635,
+                                                                                              "p(95)":  0.06928309999999996,
+                                                                                              "p(99)":  1.1609255799999996
+                                                                                          },
+                                                                               "type":  "trend"
+                                                                           },
+                                                      "vus":  {
+                                                                  "type":  "gauge",
+                                                                  "contains":  "default",
+                                                                  "values":  {
+                                                                                 "value":  3,
+                                                                                 "min":  1,
+                                                                                 "max":  6
+                                                                             }
+                                                              },
+                                                      "http_reqs":  {
+                                                                        "type":  "counter",
+                                                                        "contains":  "default",
+                                                                        "values":  {
+                                                                                       "count":  25003,
+                                                                                       "rate":  4997.900864646024
+                                                                                   }
+                                                                    },
+                                                      "http_req_duration":  {
+                                                                                "type":  "trend",
+                                                                                "contains":  "time",
+                                                                                "values":  {
+                                                                                               "p(50)":  0.179423,
+                                                                                               "p(95)":  0.3977798999999996,
+                                                                                               "p(99)":  8.141639399999999,
+                                                                                               "count":  25003
+                                                                                           }
+                                                                            },
+                                                      "http_req_tls_handshaking":  {
+                                                                                       "type":  "trend",
+                                                                                       "contains":  "time",
+                                                                                       "values":  {
+                                                                                                      "count":  25003,
+                                                                                                      "p(50)":  0,
+                                                                                                      "p(95)":  0,
+                                                                                                      "p(99)":  0
+                                                                                                  }
+                                                                                   },
+                                                      "http_req_receiving":  {
+                                                                                 "type":  "trend",
+                                                                                 "contains":  "time",
+                                                                                 "values":  {
+                                                                                                "p(99)":  0.11802351999999999,
+                                                                                                "count":  25003,
+                                                                                                "p(50)":  0.025111,
+                                                                                                "p(95)":  0.07227439999999993
+                                                                                            }
+                                                                             },
+                                                      "http_req_waiting":  {
+                                                                               "values":  {
+                                                                                              "p(95)":  0.33595519999999995,
+                                                                                              "p(99)":  4.339545919999992,
+                                                                                              "count":  25003,
+                                                                                              "p(50)":  0.120165
+                                                                                          },
+                                                                               "type":  "trend",
+                                                                               "contains":  "time"
+                                                                           },
+                                                      "http_req_connecting":  {
+                                                                                  "contains":  "time",
+                                                                                  "values":  {
+                                                                                                 "p(95)":  0,
+                                                                                                 "p(99)":  2.7449318799999864,
+                                                                                                 "count":  25003,
+                                                                                                 "p(50)":  0
+                                                                                             },
+                                                                                  "type":  "trend"
+                                                                              },
+                                                      "http_req_duration{expected_response:true}":  {
+                                                                                                        "type":  "trend",
+                                                                                                        "contains":  "time",
+                                                                                                        "values":  {
+                                                                                                                       "p(99)":  8.141639399999999,
+                                                                                                                       "count":  25003,
+                                                                                                                       "p(50)":  0.179423,
+                                                                                                                       "p(95)":  0.3977798999999996
+                                                                                                                   }
+                                                                                                    }
+                                                  },
+                                      "root_group":  {
+                                                         "checks":  [
+
+                                                                    ],
+                                                         "name":  "",
+                                                         "path":  "",
+                                                         "id":  "d41d8cd98f00b204e9800998ecf8427e",
+                                                         "groups":  [
+
+                                                                    ]
+                                                     },
+                                      "options":  {
+                                                      "summaryTrendStats":  [
+                                                                                "count",
+                                                                                "p(50)",
+                                                                                "p(95)",
+                                                                                "p(99)"
+                                                                            ],
+                                                      "summaryTimeUnit":  "",
+                                                      "noColor":  false
+                                                  },
+                                      "state":  {
+                                                    "isStdOutTTY":  false,
+                                                    "isStdErrTTY":  false,
+                                                    "testRunDurationMs":  5002.700269
+                                                }
+                                  }
+                  },
+                  {
+                      "workload":  "health",
+                      "backend":  "typescript",
+                      "phase":  "warmup",
+                      "durationSeconds":  5,
+                      "targetRequestsPerSecond":  12000,
+                      "preAllocatedVUs":  512,
+                      "outcome":  "Driver dropped 759 scheduled iterations at the candidate upper rate",
+                      "summary":  {
+                                      "root_group":  {
+                                                         "name":  "",
+                                                         "path":  "",
+                                                         "id":  "d41d8cd98f00b204e9800998ecf8427e",
+                                                         "groups":  [
+
+                                                                    ],
+                                                         "checks":  [
+
+                                                                    ]
+                                                     },
+                                      "options":  {
+                                                      "summaryTrendStats":  [
+                                                                                "count",
+                                                                                "p(50)",
+                                                                                "p(95)",
+                                                                                "p(99)"
+                                                                            ],
+                                                      "summaryTimeUnit":  "",
+                                                      "noColor":  false
+                                                  },
+                                      "state":  {
+                                                    "isStdOutTTY":  false,
+                                                    "isStdErrTTY":  false,
+                                                    "testRunDurationMs":  5002.500418
+                                                },
+                                      "metrics":  {
+                                                      "iterations":  {
+                                                                         "type":  "counter",
+                                                                         "contains":  "default",
+                                                                         "values":  {
+                                                                                        "count":  59241,
+                                                                                        "rate":  11842.277871050044
+                                                                                    }
+                                                                     },
+                                                      "vus_max":  {
+                                                                      "contains":  "default",
+                                                                      "values":  {
+                                                                                     "value":  512,
+                                                                                     "min":  512,
+                                                                                     "max":  512
+                                                                                 },
+                                                                      "type":  "gauge"
+                                                                  },
+                                                      "http_req_waiting":  {
+                                                                               "type":  "trend",
+                                                                               "contains":  "time",
+                                                                               "values":  {
+                                                                                              "count":  59241,
+                                                                                              "p(50)":  0.1631,
+                                                                                              "p(95)":  1.598259,
+                                                                                              "p(99)":  37.170554199999984
+                                                                                          }
+                                                                           },
+                                                      "http_reqs":  {
+                                                                        "type":  "counter",
+                                                                        "contains":  "default",
+                                                                        "values":  {
+                                                                                       "count":  59241,
+                                                                                       "rate":  11842.277871050044
+                                                                                   }
+                                                                    },
+                                                      "http_req_tls_handshaking":  {
+                                                                                       "type":  "trend",
+                                                                                       "contains":  "time",
+                                                                                       "values":  {
+                                                                                                      "p(50)":  0,
+                                                                                                      "p(95)":  0,
+                                                                                                      "p(99)":  0,
+                                                                                                      "count":  59241
+                                                                                                  }
+                                                                                   },
+                                                      "http_req_sending":  {
+                                                                               "type":  "trend",
+                                                                               "contains":  "time",
+                                                                               "values":  {
+                                                                                              "count":  59241,
+                                                                                              "p(50)":  0.007817,
+                                                                                              "p(95)":  0.071973,
+                                                                                              "p(99)":  0.34686719999999965
+                                                                                          }
+                                                                           },
+                                                      "http_req_duration":  {
+                                                                                "type":  "trend",
+                                                                                "contains":  "time",
+                                                                                "values":  {
+                                                                                               "count":  59241,
+                                                                                               "p(50)":  0.208334,
+                                                                                               "p(95)":  1.80414,
+                                                                                               "p(99)":  37.5504266
+                                                                                           }
+                                                                            },
+                                                      "http_req_connecting":  {
+                                                                                  "values":  {
+                                                                                                 "p(99)":  0,
+                                                                                                 "count":  59241,
+                                                                                                 "p(50)":  0,
+                                                                                                 "p(95)":  0
+                                                                                             },
+                                                                                  "type":  "trend",
+                                                                                  "contains":  "time"
+                                                                              },
+                                                      "dropped_iterations":  {
+                                                                                 "type":  "counter",
+                                                                                 "contains":  "default",
+                                                                                 "values":  {
+                                                                                                "count":  759,
+                                                                                                "rate":  151.7241252532365
+                                                                                            }
+                                                                             },
+                                                      "data_received":  {
+                                                                            "type":  "counter",
+                                                                            "contains":  "data",
+                                                                            "values":  {
+                                                                                           "count":  11018826,
+                                                                                           "rate":  2202663.684015308
+                                                                                       }
+                                                                        },
+                                                      "http_req_blocked":  {
+                                                                               "values":  {
+                                                                                              "p(99)":  0.0393935999999984,
+                                                                                              "count":  59241,
+                                                                                              "p(50)":  0.00285,
+                                                                                              "p(95)":  0.005107
+                                                                                          },
+                                                                               "type":  "trend",
+                                                                               "contains":  "time"
+                                                                           },
+                                                      "http_req_failed":  {
+                                                                              "thresholds":  {
+                                                                                                 "rate==0":  {
+                                                                                                                 "ok":  true
+                                                                                                             }
+                                                                                             },
+                                                                              "type":  "rate",
+                                                                              "contains":  "default",
+                                                                              "values":  {
+                                                                                             "passes":  0,
+                                                                                             "fails":  59241,
+                                                                                             "rate":  0
+                                                                                         }
+                                                                          },
+                                                      "http_req_receiving":  {
+                                                                                 "values":  {
+                                                                                                "p(99)":  0.11107799999999991,
+                                                                                                "count":  59241,
+                                                                                                "p(50)":  0.016924,
+                                                                                                "p(95)":  0.056703
+                                                                                            },
+                                                                                 "type":  "trend",
+                                                                                 "contains":  "time"
+                                                                             },
+                                                      "http_req_duration{expected_response:true}":  {
+                                                                                                        "values":  {
+                                                                                                                       "p(95)":  1.80414,
+                                                                                                                       "p(99)":  37.5504266,
+                                                                                                                       "count":  59241,
+                                                                                                                       "p(50)":  0.208334
+                                                                                                                   },
+                                                                                                        "type":  "trend",
+                                                                                                        "contains":  "time"
+                                                                                                    },
+                                                      "vus":  {
+                                                                  "type":  "gauge",
+                                                                  "contains":  "default",
+                                                                  "values":  {
+                                                                                 "value":  4,
+                                                                                 "min":  2,
+                                                                                 "max":  5
+                                                                             }
+                                                              },
+                                                      "data_sent":  {
+                                                                        "type":  "counter",
+                                                                        "contains":  "data",
+                                                                        "values":  {
+                                                                                       "count":  4561557,
+                                                                                       "rate":  911855.3960708535
+                                                                                   }
+                                                                    },
+                                                      "iteration_duration":  {
+                                                                                 "type":  "trend",
+                                                                                 "contains":  "time",
+                                                                                 "values":  {
+                                                                                                "count":  59241,
+                                                                                                "p(50)":  0.264491,
+                                                                                                "p(95)":  1.894591,
+                                                                                                "p(99)":  41.57498639999999
+                                                                                            }
+                                                                             }
+                                                  }
+                                  }
+                  },
+                  {
+                      "workload":  "collection",
+                      "backend":  "typescript",
+                      "phase":  "warmup",
+                      "durationSeconds":  5,
+                      "targetRequestsPerSecond":  5000,
+                      "preAllocatedVUs":  512,
+                      "outcome":  "k6 dropped 53 scheduled iterations during collection warmup",
+                      "summary":  {
+                                      "metrics":  {
+                                                      "http_req_connecting":  {
+                                                                                  "type":  "trend",
+                                                                                  "contains":  "time",
+                                                                                  "values":  {
+                                                                                                 "count":  24947,
+                                                                                                 "p(50)":  0,
+                                                                                                 "p(95)":  0,
+                                                                                                 "p(99)":  0.25862266000000095
+                                                                                             }
+                                                                              },
+                                                      "iterations":  {
+                                                                         "type":  "counter",
+                                                                         "contains":  "default",
+                                                                         "values":  {
+                                                                                        "count":  24947,
+                                                                                        "rate":  4985.9422679837335
+                                                                                    }
+                                                                     },
+                                                      "http_req_failed":  {
+                                                                              "type":  "rate",
+                                                                              "contains":  "default",
+                                                                              "values":  {
+                                                                                             "passes":  0,
+                                                                                             "fails":  24947,
+                                                                                             "rate":  0
+                                                                                         },
+                                                                              "thresholds":  {
+                                                                                                 "rate==0":  {
+                                                                                                                 "ok":  true
+                                                                                                             }
+                                                                                             }
+                                                                          },
+                                                      "http_req_duration{expected_response:true}":  {
+                                                                                                        "type":  "trend",
+                                                                                                        "contains":  "time",
+                                                                                                        "values":  {
+                                                                                                                       "count":  24947,
+                                                                                                                       "p(50)":  0.283582,
+                                                                                                                       "p(95)":  2.6991445999999355,
+                                                                                                                       "p(99)":  189.8796027800002
+                                                                                                                   }
+                                                                                                    },
+                                                      "http_reqs":  {
+                                                                        "contains":  "default",
+                                                                        "values":  {
+                                                                                       "count":  24947,
+                                                                                       "rate":  4985.9422679837335
+                                                                                   },
+                                                                        "type":  "counter"
+                                                                    },
+                                                      "http_req_sending":  {
+                                                                               "values":  {
+                                                                                              "count":  24947,
+                                                                                              "p(50)":  0.010825,
+                                                                                              "p(95)":  0.06648099999999997,
+                                                                                              "p(99)":  0.2814105800000012
+                                                                                          },
+                                                                               "type":  "trend",
+                                                                               "contains":  "time"
+                                                                           },
+                                                      "http_req_blocked":  {
+                                                                               "values":  {
+                                                                                              "p(95)":  0.007235699999999998,
+                                                                                              "p(99)":  0.34737792000000295,
+                                                                                              "count":  24947,
+                                                                                              "p(50)":  0.003772
+                                                                                          },
+                                                                               "type":  "trend",
+                                                                               "contains":  "time"
+                                                                           },
+                                                      "iteration_duration":  {
+                                                                                 "contains":  "time",
+                                                                                 "values":  {
+                                                                                                "count":  24947,
+                                                                                                "p(50)":  0.357113,
+                                                                                                "p(95)":  2.8246955999999317,
+                                                                                                "p(99)":  191.16095112000005
+                                                                                            },
+                                                                                 "type":  "trend"
+                                                                             },
+                                                      "dropped_iterations":  {
+                                                                                 "type":  "counter",
+                                                                                 "contains":  "default",
+                                                                                 "values":  {
+                                                                                                "count":  53,
+                                                                                                "rate":  10.592654034679034
+                                                                                            }
+                                                                             },
+                                                      "vus":  {
+                                                                  "type":  "gauge",
+                                                                  "contains":  "default",
+                                                                  "values":  {
+                                                                                 "value":  2,
+                                                                                 "min":  1,
+                                                                                 "max":  3
+                                                                             }
+                                                              },
+                                                      "vus_max":  {
+                                                                      "type":  "gauge",
+                                                                      "contains":  "default",
+                                                                      "values":  {
+                                                                                     "value":  512,
+                                                                                     "min":  512,
+                                                                                     "max":  512
+                                                                                 }
+                                                                  },
+                                                      "data_sent":  {
+                                                                        "type":  "counter",
+                                                                        "contains":  "data",
+                                                                        "values":  {
+                                                                                       "count":  2145442,
+                                                                                       "rate":  428791.0350466011
+                                                                                   }
+                                                                    },
+                                                      "http_req_waiting":  {
+                                                                               "type":  "trend",
+                                                                               "contains":  "time",
+                                                                               "values":  {
+                                                                                              "count":  24947,
+                                                                                              "p(50)":  0.203972,
+                                                                                              "p(95)":  2.6191799999999987,
+                                                                                              "p(99)":  189.42147492000007
+                                                                                          }
+                                                                           },
+                                                      "http_req_duration":  {
+                                                                                "type":  "trend",
+                                                                                "contains":  "time",
+                                                                                "values":  {
+                                                                                               "count":  24947,
+                                                                                               "p(50)":  0.283582,
+                                                                                               "p(95)":  2.6991445999999355,
+                                                                                               "p(99)":  189.8796027800002
+                                                                                           }
+                                                                            },
+                                                      "http_req_tls_handshaking":  {
+                                                                                       "type":  "trend",
+                                                                                       "contains":  "time",
+                                                                                       "values":  {
+                                                                                                      "count":  24947,
+                                                                                                      "p(50)":  0,
+                                                                                                      "p(95)":  0,
+                                                                                                      "p(99)":  0
+                                                                                                  }
+                                                                                   },
+                                                      "data_received":  {
+                                                                            "type":  "counter",
+                                                                            "contains":  "data",
+                                                                            "values":  {
+                                                                                           "count":  171510625,
+                                                                                           "rate":  34278353.09238817
+                                                                                       }
+                                                                        },
+                                                      "http_req_receiving":  {
+                                                                                 "type":  "trend",
+                                                                                 "contains":  "time",
+                                                                                 "values":  {
+                                                                                                "count":  24947,
+                                                                                                "p(50)":  0.049205,
+                                                                                                "p(95)":  0.10549619999999998,
+                                                                                                "p(99)":  0.13721782000000013
+                                                                                            }
+                                                                             }
+                                                  },
+                                      "root_group":  {
+                                                         "checks":  [
+
+                                                                    ],
+                                                         "name":  "",
+                                                         "path":  "",
+                                                         "id":  "d41d8cd98f00b204e9800998ecf8427e",
+                                                         "groups":  [
+
+                                                                    ]
+                                                     },
+                                      "options":  {
+                                                      "summaryTrendStats":  [
+                                                                                "count",
+                                                                                "p(50)",
+                                                                                "p(95)",
+                                                                                "p(99)"
+                                                                            ],
+                                                      "summaryTimeUnit":  "",
+                                                      "noColor":  false
+                                                  },
+                                      "state":  {
+                                                    "isStdOutTTY":  false,
+                                                    "isStdErrTTY":  false,
+                                                    "testRunDurationMs":  5003.467481
+                                                }
+                                  }
+                  }
+              ]
+}

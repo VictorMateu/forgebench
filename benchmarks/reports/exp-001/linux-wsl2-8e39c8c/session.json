@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "experimentId": "EXP-001",
+  "sessionId": "session-4aacd7ba-6538-4d57-8037-85e180677a5c",
+  "mode": "benchmark",
+  "gitCommit": "8e39c8c085835c037f1ffef18de37f45151bb1df",
+  "worktreeDirty": false,
+  "environment": {
+    "os": "Linux",
+    "osRelease": "6.18.33.2-microsoft-standard-WSL2",
+    "architecture": "x64",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13600KF",
+    "logicalCpus": 20,
+    "availableParallelism": 20,
+    "totalMemoryBytes": 16666763264,
+    "availableMemoryAtStartBytes": 14179168256,
+    "node": "v24.22.1",
+    "npm": "11.19.1",
+    "typescript": "6.0.3",
+    "nodeDependencies": {
+      "fastify": "5.12.8",
+      "zod": "4.6.7"
+    },
+    "rust": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "rustDependencies": {
+      "axum": "0.8.9",
+      "form_urlencoded": "1.2.3",
+      "serde": "1.0.229",
+      "serde_json": "1.0.154",
+      "time": "0.3.55",
+      "tokio": "1.54.1",
+      "uuid": "1.29.3"
+    },
+    "k6": "k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)",
+    "connectionPlacement": "loopback, separate processes on the same host",
+    "resourceSamples": "Linux /proc at 1 second intervals"
+  },
+  "grid": {
+    "connections": [
+      1,
+      10,
+      50,
+      100,
+      250
+    ],
+    "repetitions": 3,
+    "workloads": [
+      "health",
+      "collection",
+      "lookup",
+      "valid-input",
+      "invalid-input",
+      "write"
+    ]
+  }
+}

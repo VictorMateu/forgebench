@@ -1,0 +1,27 @@
+{
+  "name": "forgebench-exp-001-typescript",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.22.1" },
+  "scripts": {
+    "format": "prettier --check src test types eslint.config.mjs tsconfig.json",
+    "lint": "eslint src test types",
+    "typecheck": "tsc --noEmit",
+    "types": "tsc -p types/tsconfig.json",
+    "test": "node --test test/*.test.mjs",
+    "build": "tsc",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "fastify": "5.12.8",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "eslint": "10.16.0",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
+  }
+}

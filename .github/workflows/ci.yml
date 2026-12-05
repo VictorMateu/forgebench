@@ -41,3 +41,53 @@ jobs:
         env:
           POSTGRES_PASSWORD: config-validation-only
         run: docker compose --env-file .env.example -f infra/docker-compose.yml config --quiet
+
+  exp-001:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .node-version
+      - name: Verify TypeScript
+        working-directory: backends/typescript
+        run: |
+          npm ci --no-audit
+          npm run format
+          npm run lint
+          npm run typecheck
+          npm run types
+          npm run build
+          npm test
+          npm audit
+      - name: Verify Rust
+        working-directory: backends/rust
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo check --locked
+          cargo test --locked
+          cargo build --locked --release
+      - name: Validate OpenAPI
+        working-directory: experiments/exp-001
+        run: |
+          npm ci --no-audit
+          npm run contract
+          npm audit
+      - name: Install pinned k6 and verify its checksum
+        env:
+          K6_ARCHIVE_SHA256: 5a5ecf23529ccf93135bc7e5b0c1cd5126ecf5f2672e22eed1556a0ab74abb87
+        run: |
+          archive="$RUNNER_TEMP/k6-v2.4.0-linux-amd64.tar.gz"
+          curl -fsSL --retry 3 https://github.com/grafana/k6/releases/download/v2.4.0/k6-v2.4.0-linux-amd64.tar.gz -o "$archive"
+          printf '%s  %s\n' "$K6_ARCHIVE_SHA256" "$archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          echo "K6_BIN=$RUNNER_TEMP/k6-v2.4.0-linux-amd64/k6" >> "$GITHUB_ENV"
+      - name: Check conformance, benchmark smoke, and report
+        working-directory: experiments/exp-001
+        run: |
+          npm run bench -- --smoke --out "$RUNNER_TEMP/exp-001"
+          npm run --silent report -- "$RUNNER_TEMP"/exp-001/session-* > "$RUNNER_TEMP/exp-001-report.md"
+          test -s "$RUNNER_TEMP/exp-001-report.md"
