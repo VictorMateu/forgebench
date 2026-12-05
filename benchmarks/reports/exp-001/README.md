@@ -47,3 +47,11 @@ Across the 90 runs per backend, median spawn-to-ready time was 2.95 ms for Rust 
 ### Interpretation
 
 The results describe these Fastify/Zod and Axum/Tokio/Serde implementations with loopback traffic, in-memory state, and a shared k6 driver. Each observed rate combines application, kernel, and driver behavior. The restart split the series across two days, and the host snapshots capture only the start of each segment. Three repetitions show observed variation without establishing confidence intervals. To distinguish service capacity from driver constraints, repeat representative workloads on a dedicated Linux host with the generator isolated and measure server CPU over the HTTP window.
+
+## Local CPU affinity pilot
+
+The follow-up kept both processes on the same PC and assigned the backend and k6 disjoint guest CPU ranges. The pilot covered health, collection, and write at 10 and 100 virtual users, with three matched repetitions each. All 36 trials completed without unexpected statuses, transport errors, or timeouts. Both backends passed the nine shared conformance tests before measurement.
+
+Rust led on median throughput in all six configurations (1.30× to 2.79×) and on p95 in every pair. CPU seconds per 1,000 requests were lower for Rust in two configurations by median and higher in four. Five of the six observed CPU ratio ranges crossed 1.0. The comparison uses constant concurrency, so the backends served different achieved request rates. A fixed-rate test at matched throughput would better isolate CPU efficiency.
+
+The result describes this configuration with CPU affinity and k6 summary output on WSL2. The processes still share the host, kernel, and memory subsystem. The [pilot report](local-affinity-8e39c8c/report.md) links the exact per-trial metrics, window endpoints, and reproduction commands.
