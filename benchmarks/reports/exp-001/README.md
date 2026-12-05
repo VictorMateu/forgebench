@@ -14,4 +14,34 @@ TypeScript formatting, lint, type checking, type examples, build, and both unit 
 
 The smoke check demonstrates that the two implementations satisfy the exercised contract and that the CLI records usable evidence. The timing sample size and execution environment cannot support conclusions about throughput, latency, or startup differences. Implementation effort was unmeasured.
 
-Controlled measurements are pending. The Windows host runs each backend and k6 over local loopback in separate processes. The sampler supports Linux process CPU and RSS, so both metrics are unavailable from these Windows runs. Follow the protocol's controlled-run instructions when an idle Linux measurement host is available.
+The Windows smoke runs used loopback with separate backend and k6 processes. The Linux sampler was unavailable in those runs.
+
+## Linux WSL2 benchmark
+
+The [experiment protocol](../../../experiments/exp-001/README.md#benchmark-and-report) defines the benchmark command. This series tests whether the difference between the two stacks varies with the operation and concurrency after confirming observable contract parity. It used the same six synthetic HTTP workloads, five concurrency levels (1, 10, 50, 100, and 250 k6 virtual users), five seconds of warmup, and 15 seconds of measurement. Each of the 30 workload and concurrency combinations has three matched repetitions. Backend order alternated as planned.
+
+The benchmark used clean commit `8e39c8c085835c037f1ffef18de37f45151bb1df`, Node.js 24.22.1, Rust 1.100.1, and k6 2.4.0. Docker Desktop 29.9.2 ran Debian 12 on Linux WSL2 under Windows 11. Both segments used the same image, 20 logical CPUs on an Intel Core i5-13600KF, an 8 GiB container limit with no extra swap, and loopback inside a container with no external network. Nine background containers were present at the start of each segment. Their CPU was observed in a brief snapshot only.
+
+### Completion and evidence
+
+Both backends passed all nine shared conformance tests before each segment. All 180 planned trials completed, with zero missing trial results, unexpected statuses, transport failures, or timeouts. k6 recorded 184,191,001 measurement requests.
+
+The first segment yielded 110 usable trials before a user-requested pause and host restart. The second segment ran the 70 outstanding trials in the original order, selecting only outstanding complete pairs. All matched pairs come from a single segment. The interrupted Rust write trial at one virtual user in repetition two was archived with its partial files, and its pair was measured from the beginning in the second segment.
+
+- [Per-trial report](linux-wsl2-8e39c8c/report.md) lists all 180 trials. [Exact per-trial metrics](linux-wsl2-8e39c8c/trials.json) preserve the full numeric precision, failures, workload configuration, and raw file names.
+- [Conformance results](linux-wsl2-8e39c8c/conformance.md) list the shared cases and outcomes for both backends in both segments.
+- [Paired comparison](linux-wsl2-8e39c8c/comparison.md) and [paired statistics](linux-wsl2-8e39c8c/paired-summary.json) retain the observed variation across all three repetitions.
+- [Segment manifest](linux-wsl2-8e39c8c/segment-manifest.json) identifies the resumed runs and excluded partial trial. The local session also holds Docker build inputs, execution logs, host snapshots, and recovery scripts.
+- [Verification](linux-wsl2-8e39c8c/verification.json) records the trial checks. The [SHA-256 manifest](linux-wsl2-8e39c8c/raw-http.sha256) identifies the 180 compressed HTTP files by run ID and checksum.
+
+The raw session is stored locally at `benchmarks/reports/exp-001/session-4aacd7ba-6538-4d57-8037-85e180677a5c/` in the measurement worktree and is Git-ignored. k6 emitted multiple NDJSON measurement points per request, including duration, waiting, sending and receiving times, and request outcomes. Across 184,191,001 requests, the 180 gzip files occupy 22,090,338,506 bytes (22.09 GB). The load script discards response bodies. Warmup and resource summaries are stored separately.
+
+### Results
+
+Rust recorded higher throughput and lower client-observed p50 and p95 in every matched pair. Across the 30 combinations, the medians of the paired throughput ratios ranged from 1.02× to 5.16×. The paired median p95 was 12% to 74% lower with Rust. For invalid input at 250 virtual users, the median throughput was approximately 145,758 requests/s with Rust and 26,782 requests/s with TypeScript. For p99, the paired median favored Rust in 28 combinations. The health and lookup workloads at 10 users had ratios on both sides of 1 across repetitions.
+
+Across the 90 runs per backend, median spawn-to-ready time was 2.95 ms for Rust and 146.19 ms for TypeScript. Median peak backend RSS was 8.11 MiB for Rust and 123.53 MiB for TypeScript. The resource metrics cover the sampled lifetime of the measurement process. k6 reached a peak sampled RSS of 5.57 GiB and exited after the HTTP window while writing compressed samples. The longest resource window was 99.1 seconds despite the roughly 15-second HTTP window, so mean sampled CPU cores represent different wall-clock intervals and should not be read as a direct comparison of serving cost.
+
+### Interpretation
+
+The results describe these Fastify/Zod and Axum/Tokio/Serde implementations with loopback traffic, in-memory state, and a shared k6 driver. Each observed rate combines application, kernel, and driver behavior. The restart split the series across two days, and the host snapshots capture only the start of each segment. Three repetitions show observed variation without establishing confidence intervals. To distinguish service capacity from driver constraints, repeat representative workloads on a dedicated Linux host with the generator isolated and measure server CPU over the HTTP window.
