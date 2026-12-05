@@ -55,3 +55,11 @@ The follow-up kept both processes on the same PC and assigned the backend and k6
 Rust led on median throughput in all six configurations (1.30× to 2.79×) and on p95 in every pair. CPU seconds per 1,000 requests were lower for Rust in two configurations by median and higher in four. Five of the six observed CPU ratio ranges crossed 1.0. The comparison uses constant concurrency, so the backends served different achieved request rates. A fixed-rate test at matched throughput would better isolate CPU efficiency.
 
 The result describes this configuration with CPU affinity and k6 summary output on WSL2. The processes still share the host, kernel, and memory subsystem. The [pilot report](local-affinity-8e39c8c/report.md) links the exact per-trial metrics, window endpoints, and reproduction commands.
+
+## Fixed-rate CPU pilot
+
+The fixed-rate follow-up retained the same WSL2 host, disjoint guest CPU sets, and three workloads as the local affinity pilot. Both backends passed the nine shared HTTP conformance cases. All 36 trials at 1,000 or 2,000 scheduled requests/s completed without dropped iterations, unexpected statuses, transport errors, or timeouts. The k6 summaries recorded 810,040 measured requests.
+
+Rust used less backend CPU per 1,000 completed requests and had lower client-observed p95 in all 18 matched pairs. Across the six workload and rate combinations, the median paired CPU reduction ranged from 18.8% to 44.9%, and the median paired p95 reduction ranged from 29.2% to 43.7%. With three repetitions per setting, the reported ranges describe observed variation at these rates.
+
+The [fixed-rate report](fixed-rate-8e39c8c/report.md) links the per-trial counts, CPU counters, and k6 summaries. The [calibration record](fixed-rate-8e39c8c/calibration.json) preserves discarded scheduling attempts at higher rates. These results cover the two load levels that this PC delivered reliably and the selected three operations.

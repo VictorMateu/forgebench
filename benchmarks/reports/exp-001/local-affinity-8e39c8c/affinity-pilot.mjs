@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { availableParallelism, cpus, release } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { backends, launch, startBackend, verifyBackend } from "/experiment/experiments/exp-001/processes.mjs";
 import { resourceProvider } from "/experiment/experiments/exp-001/resources.mjs";
 
-const [serverMask, driverMask] = process.argv.slice(2);
+const [serverMask, driverMask, mode] = process.argv.slice(2);
+assert(mode === undefined || mode === "fixed-rate");
+const fixedRate = mode === "fixed-rate";
 const affinity = (status) => /^Cpus_allowed_list:\s*(\S+)$/m.exec(status)?.[1];
 assert.equal(affinity(await readFile("/proc/self/status", "utf8")), serverMask);
 const pinned = execFileSync("taskset", ["-c", driverMask, "cat", "/proc/self/status"], { encoding: "utf8" });
@@ -20,7 +22,7 @@ const cpuSet = (mask) => {
 assert(cpuSet(serverMask).every(cpu => !cpuSet(driverMask).includes(cpu)));
 const { ticks } = resourceProvider();
 const workloads = ["health", "collection", "write"];
-const concurrency = [10, 100];
+const loadLevels = fixedRate ? [1000, 2000] : [10, 100];
 const repetitions = 3;
 const output = "/evidence";
 const available = availableParallelism();
@@ -39,7 +41,7 @@ const session = {
     visibleServerParallelism: available,
     serverMask, driverMask,
   },
-  grid: { workloads, concurrency, repetitions, warmupSeconds: 5, measurementSeconds: 15 },
+  grid: { workloads, ...(fixedRate ? { rates: loadLevels } : { concurrency: loadLevels }), repetitions, warmupSeconds: 5, measurementSeconds: 15 },
 };
 assert.equal(session.sourceCommit, "8e39c8c085835c037f1ffef18de37f45151bb1df");
 await mkdir(output);
@@ -55,11 +57,12 @@ async function snapshot(pid, match) {
     cpuTicks: Number(fields[11]) + Number(fields[12]) };
 }
 
-async function load(service, workload, vus, directory, seconds, phase) {
+async function load(service, workload, level, directory, seconds, phase) {
   const summaryName = phase + ".json";
-  const script = phase === "measurement" ? "/window-k6.js" : "/experiment/experiments/exp-001/load.k6.js";
+  const closedLoopScript = phase === "measurement" ? "/window-k6.js" : "/experiment/experiments/exp-001/load.k6.js";
+  const script = fixedRate ? "/fixed-rate-k6.js" : closedLoopScript;
   const config = {
-    ...process.env, EXP_BASE_URL: service.base, EXP_WORKLOAD: workload, EXP_VUS: String(vus),
+    ...process.env, EXP_BASE_URL: service.base, EXP_WORKLOAD: workload, EXP_VUS: fixedRate ? "" : String(level), EXP_RATE: fixedRate ? String(level) : "",
     EXP_DURATION: seconds + "s", EXP_SUMMARY: summaryName,
   };
   const { child, done } = launch("taskset", ["-c", driverMask, "k6", "run", "--quiet", "--no-usage-report", script], {
@@ -74,19 +77,25 @@ async function load(service, workload, vus, directory, seconds, phase) {
   await done;
   const summary = JSON.parse(await readFile(join(directory, summaryName), "utf8"));
   assert.equal(summary.metrics.http_req_failed.values.rate, 0);
+  if (fixedRate) {
+    assert.equal(summary.metrics.dropped_iterations?.values.count ?? 0, 0, "k6 dropped scheduled iterations");
+    const requests = summary.metrics.http_reqs.values.count;
+    assert(Math.abs(requests - level * seconds) <= level * seconds * 0.001, "Request count differed from target: " + requests);
+    assert.equal(summary.metrics.iterations.values.count, requests);
+  }
   return { summary, endpoints: await Promise.all(snapshots) };
 }
 
-async function measure(backend, workload, vus, repetition) {
-  const key = [workload, vus, repetition, backend].join("-");
+async function measure(backend, workload, level, repetition) {
+  const key = [workload, level, repetition, backend].join("-");
   const directory = join(output, key);
   await mkdir(directory);
   console.log("Trial " + key);
   const service = await startBackend(backend);
   try {
     assert.equal(affinity(await readFile("/proc/" + service.pid + "/status", "utf8")), serverMask);
-    await load(service, workload, vus, directory, session.grid.warmupSeconds, "warmup");
-    const { summary, endpoints } = await load(service, workload, vus, directory, session.grid.measurementSeconds, "measurement");
+    await load(service, workload, level, directory, session.grid.warmupSeconds, "warmup");
+    const { summary, endpoints } = await load(service, workload, level, directory, session.grid.measurementSeconds, "measurement");
     assert.equal(endpoints.length, 2);
     const [start, end] = endpoints;
     assert.equal(start.phase, "START");
@@ -105,7 +114,7 @@ async function measure(backend, workload, vus, repetition) {
     assert(Math.abs((end.emittedAtMs - start.emittedAtMs) - timing) <= 100);
     assert(requests > 0 && seconds > 0);
     const result = {
-      backend, workload, vus, repetition, requests, measurementMs: timing,
+      backend, workload, ...(fixedRate ? { targetRate: level } : { vus: level }), repetition, requests, measurementMs: timing,
       requestsPerSecond: value("http_reqs", "rate"),
       p50Ms: value("http_req_duration", "p(50)"),
       p95Ms: value("http_req_duration", "p(95)"),
@@ -120,10 +129,40 @@ async function measure(backend, workload, vus, repetition) {
   }
 }
 
-for (let repetition = 1; repetition <= repetitions; repetition++) {
-  const order = repetition % 2 === 1 ? backends : [...backends].reverse();
-  for (const workload of workloads) for (const vus of concurrency) for (const backend of order) {
-    await measure(backend, workload, vus, repetition);
+const rejectedAttempts = [];
+async function measurePair(order, workload, level, repetition) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      for (const backend of order) await measure(backend, workload, level, repetition);
+      return;
+    } catch (error) {
+      const retryable = /k6 dropped scheduled iterations|Request count differed from target|CPU observation delayed/.test(error.message);
+      if (!fixedRate || !retryable) throw error;
+
+      const key = [workload, level, repetition, attempt].join("-");
+      const evidence = join(output, "rejected-attempts", key);
+      await mkdir(evidence, { recursive: true });
+      const invalid = { workload, targetRate: level, repetition, attempt, reason: error.message };
+      await writeJson(join(evidence, "reason.json"), invalid);
+      rejectedAttempts.push(invalid);
+      for (const backend of order) {
+        const name = [workload, level, repetition, backend].join("-");
+        await rename(join(output, name), join(evidence, name)).catch((failure) => {
+          if (failure.code !== "ENOENT") throw failure;
+        });
+      }
+      console.log("Rejected attempt " + key + ": " + error.message);
+      if (attempt === 3) throw error;
+    }
   }
 }
-await writeJson(join(output, "session.json"), { ...session, finishedAt: new Date().toISOString() });
+
+for (let repetition = 1; repetition <= repetitions; repetition++) {
+  const order = repetition % 2 === 1 ? backends : [...backends].reverse();
+  for (const workload of workloads) for (const level of loadLevels) {
+    await measurePair(order, workload, level, repetition);
+  }
+}
+await writeJson(join(output, "session.json"), {
+  ...session, ...(fixedRate ? { rejectedAttempts } : {}), finishedAt: new Date().toISOString(),
+});
