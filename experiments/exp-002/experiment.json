@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "EXP-002",
+  "name": "PostgreSQL Read Access",
+  "researchQuestion": "At matching PostgreSQL read workloads, how do TypeScript and Rust differ in result parity, client-observed latency, throughput, and client CPU cost?",
+  "protocol": "README.md"
+}
