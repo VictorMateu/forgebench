@@ -211,6 +211,11 @@ async fn upgrade(
         })
 }
 
+async fn next_outbound(queue: &mut mpsc::Receiver<String>) -> Option<String> {
+    let message = queue.recv().await?;
+    (!queue.is_closed()).then_some(message)
+}
+
 async fn serve_socket(mut socket: WebSocket, hub: Arc<Mutex<Hub>>, actor: Actor) {
     let (out, mut queue) = mpsc::channel(QUEUE_LIMIT);
     let id = {
@@ -228,7 +233,7 @@ async fn serve_socket(mut socket: WebSocket, hub: Arc<Mutex<Hub>>, actor: Actor)
     let mut received = 0;
     loop {
         tokio::select! {
-            outbound = queue.recv() => {
+            outbound = next_outbound(&mut queue) => {
                 let Some(outbound) = outbound else { break; };
                 if !matches!(tokio::time::timeout(Duration::from_secs(3), socket.send(Message::Text(outbound.into()))).await, Ok(Ok(()))) {
                     break;
@@ -293,4 +298,43 @@ async fn main() -> Result<(), Box<dyn Error>> {
     )
     .await?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn subscribe(hub: &mut Hub, id: u64) -> mpsc::Receiver<String> {
+        let (out, queue) = mpsc::channel(QUEUE_LIMIT);
+        hub.clients.insert(id, Client { out, joined: true });
+        queue
+    }
+
+    #[tokio::test]
+    async fn overflow_discards_backlog_without_interrupting_other_subscribers() {
+        let mut hub = Hub::default();
+        let mut slow = subscribe(&mut hub, 1);
+        let mut writer = subscribe(&mut hub, 2);
+        for _ in 0..64 {
+            assert!(hub.send(1, String::from("pending")));
+        }
+        assert_eq!(slow.capacity(), 0);
+        let command = Move {
+            command_id: 1,
+            expected_seq: 0,
+            position: Position { x: 2, y: 3 },
+        };
+        hub.move_piece(2, Actor::Alice, command);
+        assert!(!hub.clients.contains_key(&1));
+        assert!(slow.is_closed());
+        assert_eq!(next_outbound(&mut slow).await, None);
+        assert_eq!(writer.try_recv().unwrap(), ack(1, false));
+        let event = writer.try_recv().unwrap();
+        let mut resumed = subscribe(&mut hub, 3);
+        hub.handle(3, Actor::Bob, Some(json!({"v":1,"type":"join","after":0})));
+        let replay: Value = serde_json::from_str(&resumed.try_recv().unwrap()).unwrap();
+        let live: Value = serde_json::from_str(&event).unwrap();
+        assert_eq!(replay["type"], "replay");
+        assert_eq!(replay["events"], json!([live["event"]]));
+    }
 }

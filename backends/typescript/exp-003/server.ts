@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import { createServer } from "node:https";
 import { WebSocket, WebSocketServer } from "ws";
-import { Room } from "./room.ts";
+import { createSender } from "./sender.ts";
+import { Room, validMove } from "./room.ts";
 import type { Actor } from "./room.ts";
 
 const frameLimit = 1024;
-const queueLimit = 64;
 const inputRate = 512;
 const origin = "https://forgebench.test";
 const room = new Room();
@@ -41,23 +41,7 @@ const transport = new WebSocketServer({
   maxPayload: frameLimit,
   perMessageDeflate: false,
 });
-const pending = new Map<WebSocket, number>();
-
-function send(socket: WebSocket, body: object): boolean {
-  const count = pending.get(socket) ?? 0;
-  if (socket.readyState !== WebSocket.OPEN || count >= queueLimit) {
-    members.delete(socket);
-    socket.terminate();
-    return false;
-  }
-  pending.set(socket, count + 1);
-  socket.send(JSON.stringify({ v: 1, ...body }), (error) => {
-    const current = pending.get(socket);
-    if (current !== undefined) pending.set(socket, current - 1);
-    if (error) socket.terminate();
-  });
-  return true;
-}
+const send = createSender(members);
 
 const object = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -89,16 +73,17 @@ function handle(socket: WebSocket, actor: Actor, raw: unknown) {
     !numeric(raw.expectedSeq) ||
     !object(raw.position) ||
     !numeric(raw.position.x) ||
-    !numeric(raw.position.y) ||
-    raw.commandId < 1 ||
-    raw.commandId > 0xffff_ffff ||
-    raw.expectedSeq < 0 ||
-    raw.expectedSeq > 0xffff_ffff ||
-    raw.position.x < 0 ||
-    raw.position.x > 7 ||
-    raw.position.y < 0 ||
-    raw.position.y > 7
+    !numeric(raw.position.y)
   ) {
+    send(socket, { type: "error", code: "invalid" });
+    return;
+  }
+  const command = {
+    commandId: raw.commandId,
+    expectedSeq: raw.expectedSeq,
+    position: { x: raw.position.x, y: raw.position.y },
+  };
+  if (!validMove(command)) {
     send(socket, { type: "error", code: "invalid" });
     return;
   }
@@ -106,11 +91,7 @@ function handle(socket: WebSocket, actor: Actor, raw: unknown) {
     send(socket, { type: "error", code: "forbidden" });
     return;
   }
-  const result = room.move(actor, {
-    commandId: raw.commandId,
-    expectedSeq: raw.expectedSeq,
-    position: { x: raw.position.x, y: raw.position.y },
-  });
+  const result = room.move(actor, command);
   if (result.kind === "error") {
     send(socket, { type: "error", code: result.code });
     return;
@@ -156,7 +137,6 @@ server.on("upgrade", (request, channel, head) => {
     socket.on("error", () => socket.terminate());
     socket.on("close", () => {
       members.delete(socket);
-      pending.delete(socket);
       sockets.delete(socket);
     });
     socket.on("message", (data, binary) => {
