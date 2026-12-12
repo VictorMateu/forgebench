@@ -16,6 +16,15 @@ const cases = [
   [["page", "100", "99999", "50"], [record(100000, 100)]],
   [["page", "100", "100000", "50"], []],
   [["page", "1", "0", "50"], Array.from({ length: 50 }, (_, index) => record(index * 100 + 1, 1))],
+  [["bench", "lookup", "65", "1", "16"]],
+  [["bench", "lookup", "1", "1", "17"]],
+  [["bench", "lookup", "1", "1", "0"]],
+  [["bench", "lookup", "0", "1", "1"]],
+  [["lookup", "01"]],
+  [["lookup", "+1"]],
+  [["lookup", "1", "extra"]],
+  [["page", "1", "2147483647", "1"], []],
+  [["page", "1", "2147483648", "1"]],
   [["lookup", "0"]],
   [["lookup", "2147483648"]],
   [["lookup", "1\n"]],
@@ -34,6 +43,7 @@ for (const backend of backends) {
     if (expected === undefined) {
       assert.equal(result.status, 1, backend + " rejected " + JSON.stringify(args));
       assert.equal(result.stdout, "");
+      assert.equal(result.stderr.trim(), "EXP-002 command failed. Check the arguments and database configuration.");
     } else {
       assert.equal(result.status, 0, backend + " reads " + JSON.stringify(args) + ": " + result.stderr);
       assert.deepEqual(JSON.parse(result.stdout), expected);

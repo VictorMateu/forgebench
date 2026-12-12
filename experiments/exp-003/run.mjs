@@ -223,7 +223,13 @@ async function verify(server) {
   const bob = await server.connect("bob");
   const outsider = await server.connect("outsider");
   const initial = frame("snapshot", { seq: 0, position: { x: 0, y: 0 } });
+  alice.send(movement(1));
+  assert.deepEqual(await alice.next(), frame("error", { code: "forbidden" }));
   assert.deepEqual(await joinRoom(alice), initial);
+  alice.send({ ...movement(1), position: { x: 8, y: 0 } });
+  assert.deepEqual(await alice.next(), frame("error", { code: "invalid" }));
+  alice.sendRaw(JSON.stringify({ v: 1, type: "join" }).padEnd(1024));
+  assert.deepEqual(await alice.next(), initial);
   assert.deepEqual(await joinRoom(bob), initial);
   assert.deepEqual(
     await joinRoom(outsider),
@@ -284,12 +290,43 @@ async function verify(server) {
   await oversizedClosed;
   const slow = await server.connect("bob");
   for (let seq = 5; seq <= 37; seq++) await move(alice, seq);
+  for (const gap of [0, 1, 31, 32]) {
+    assert.deepEqual(await joinRoom(slow, 37 - gap), frame("replay", {
+      seq: 37,
+      events: Array.from({ length: gap }, (_, index) => event(38 - gap + index)),
+    }));
+  }
   assert.deepEqual(
     await joinRoom(slow, 4),
     frame("snapshot", { seq: 37, position: movement(37).position }),
   );
+  alice.send(movement(1));
+  assert.deepEqual(await alice.next(), frame("error", { code: "stale_sequence" }));
   await move(alice, 38);
   assert.deepEqual(await slow.next(), frame("event", { event: event(38) }));
+
+  const peer = await server.connect("alice");
+  assert.deepEqual(await joinRoom(peer, 38), frame("replay", { seq: 38, events: [] }));
+  alice.send(movement(39));
+  peer.send({ ...movement(39), commandId: 40 });
+  const committed = await slow.next();
+  const winner = committed.event.command.commandId;
+  assert([39, 40].includes(winner));
+  const expected = event(39);
+  expected.command.commandId = winner;
+  assert.deepEqual(committed, frame("event", { event: expected }));
+  for (const [client, id] of [[alice, 39], [peer, 40]]) {
+    const reply = id === winner
+      ? frame("ack", { seq: 39, duplicate: false })
+      : frame("error", { code: "stale_sequence" });
+    const received = [await client.next(), await client.next()];
+    assert.deepEqual(received, id === winner ? [reply, committed] : [committed, reply]);
+  }
+  assert.deepEqual(await joinRoom(slow, 39), frame("replay", { seq: 39, events: [] }));
+
+  const active = [alice, peer, slow, outsider];
+  while (active.length < 32) active.push(await server.connect("bob"));
+  await server.checkRejected({}, /503/);
 }
 
 function summarize(samples) {
@@ -370,30 +407,36 @@ if (mode === "verify") {
   for (let repetition = 1; repetition <= 3; repetition++) {
     const order = repetition % 2 === 1 ? backends : [...backends].reverse();
     for (const backend of order) {
-      await useServer(backend, async (server) =>
-        trials.push({ backend, repetition, ...(await pilot(server)) }),
-      );
-      writeFileSync(
-        join(output, "trials.json"),
-        JSON.stringify(
-          {
-            node: process.version,
-            openssl: process.versions.openssl,
-            platform: process.platform,
-            cpu: cpus()[0]?.model,
-            logicalCpus: availableParallelism(),
-            kernel: release(),
-            tls: {
-              version: "TLSv1.3",
-              cipher: "TLS_AES_256_GCM_SHA384",
-              certificate: "ECDSA P-256",
+      try {
+        await useServer(backend, async (server) => {
+          trials.push({ backend, repetition, ...(await pilot(server)) });
+        });
+      } catch (error) {
+        trials.push({ backend, repetition, error: "Pilot trial failed" });
+        throw error;
+      } finally {
+        writeFileSync(
+          join(output, "trials.json"),
+          JSON.stringify(
+            {
+              node: process.version,
+              openssl: process.versions.openssl,
+              platform: process.platform,
+              cpu: cpus()[0]?.model,
+              logicalCpus: availableParallelism(),
+              kernel: release(),
+              tls: {
+                version: "TLSv1.3",
+                cipher: "TLS_AES_256_GCM_SHA384",
+                certificate: "ECDSA P-256",
+              },
+              trials,
             },
-            trials,
-          },
-          null,
-          2,
-        ) + "\n",
-      );
+            null,
+            2,
+          ) + "\n",
+        );
+      }
     }
   }
 } else {
