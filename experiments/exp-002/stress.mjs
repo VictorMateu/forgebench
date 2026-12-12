@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { clientTrial, stressConfig as config } from "./results.mjs";
 import { backends } from "./clients.mjs";
 
 const [output, clientContainer, databaseContainer, ...extra] = process.argv.slice(2);
@@ -25,20 +26,7 @@ const postgresCpu = () => {
 };
 
 const engine = executeDocker(["version", "--format", "{{.Server.Version}}"]);
-const config = {
-  pool: 16,
-  repetitions: 3,
-  operationsPerWorker: 3000,
-  warmupPerWorker: 100,
-  levels: [
-    { phase: "ramp", workers: 8 },
-    { phase: "ramp", workers: 16 },
-    { phase: "ramp", workers: 32 },
-    { phase: "ramp", workers: 64 },
-    { phase: "recovery", workers: 8 },
-  ],
-  workloads: ["lookup", "page"],
-};
+
 const environment = {
   dockerServer: engine,
   client: inspect(clientContainer),
@@ -75,22 +63,7 @@ function trial(label) {
   const after = postgresCpu();
   const context = { ...label, commandMs, postgresCpuSeconds: (after - before) / 1e6 };
   assert(context.postgresCpuSeconds >= 0);
-  if (result.error || result.status !== 0) {
-    return { ...context, error: result.error?.code ?? (result.status === 124 ? "command timeout" : "client exit " + result.status) };
-  }
-  try {
-    const metrics = JSON.parse(result.stdout);
-    assert.equal(metrics.workload, label.workload);
-    assert.equal(metrics.workers, label.workers);
-    assert.equal(metrics.requests, label.workers * config.operationsPerWorker);
-    assert.equal(metrics.rows, metrics.requests * (label.workload === "lookup" ? 1 : 10));
-    assert(metrics.elapsedMs > 0 && metrics.elapsedMs <= commandMs);
-    assert(metrics.p50Ms > 0 && metrics.p50Ms <= metrics.p95Ms && metrics.p95Ms <= metrics.p99Ms);
-    assert(Number.isFinite(metrics.cpuSeconds) && metrics.cpuSeconds >= 0);
-    return { ...metrics, ...context };
-  } catch {
-    return { ...context, error: "invalid or incomplete client result" };
-  }
+  return clientTrial(result, context, config.operationsPerWorker);
 }
 
 for (let repetition = 1; repetition <= config.repetitions; repetition++) {

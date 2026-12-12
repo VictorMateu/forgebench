@@ -1,17 +1,17 @@
+import { backends } from "./clients.mjs";
+import { validateStress } from "./results.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const [file] = process.argv.slice(2);
 if (!file) throw new Error("Usage: node report-stress.mjs <trials.json>");
 
-const { config, environment, finishedAt, trials } = JSON.parse(readFileSync(file, "utf8"));
-assert(finishedAt, "Stress series is incomplete");
+const { config, environment, startedAt, finishedAt, trials } = JSON.parse(readFileSync(file, "utf8"));
+assert(typeof startedAt === "string" && typeof finishedAt === "string" &&
+  Date.parse(finishedAt) >= Date.parse(startedAt), "Incomplete or invalid stress interval");
+validateStress(config, trials);
 const workloads = config.workloads;
 const workers = config.levels.filter(({ phase }) => phase === "ramp").map(({ workers }) => workers);
-const backends = ["typescript", "rust"];
-assert.equal(trials.length, config.repetitions * workloads.length * config.levels.length * backends.length);
-const keys = trials.map((t) => [t.repetition, t.workload, t.backend, t.phase, t.workers].join("/"));
-assert.equal(new Set(keys).size, trials.length);
 const failures = trials.filter((trial) => trial.error);
 const completed = trials.filter((trial) => !trial.error);
 const metric = (trial) => ({
@@ -61,10 +61,10 @@ const rows = completed.reduce((sum, next) => sum + next.rows, 0);
 const text = [
   "# EXP-002 local PostgreSQL stress test", "",
   "The [stress protocol](../../../../experiments/exp-002/stress.md) checks whether adding workers beyond the pool limit yields little extra throughput and increases tail latency, and whether performance recovers when the workload returns to eight workers.", "",
-  "- " + completed.length + "/" + trials.length + " successful trials; " + requests.toLocaleString("en-US") + " measured queries and " + rows.toLocaleString("en-US") + " returned rows. The seed and privilege checks and all 19 shared cases per client ran before the stress series.",
+  "- " + completed.length + "/" + trials.length + " successful trials; " + requests.toLocaleString("en-US") + " measured queries and " + rows.toLocaleString("en-US") + " returned rows.",
   "- " + environment.postgres + ", " + environment.node + ", " + environment.rust + ", Docker " + environment.dockerServer + " on " + environment.linuxRelease + ".",
-  "- Database CPUs " + environment.database.cpus + "; client CPUs " + environment.client.cpus + ". The PostgreSQL and client image config IDs are listed in [trial data](trials.json). Tool versions and locked dependencies match the [pilot](../local-pilot/README.md).",
-  "- Fixed pool cap of " + config.pool + "; three repetitions with " + config.warmupPerWorker + " warmup and " + config.operationsPerWorker.toLocaleString("en-US") + " measured queries per worker.",
+  "- Database CPUs " + environment.database.cpus + "; client CPUs " + environment.client.cpus + ". The PostgreSQL and client image config IDs are listed in [trial data](trials.json).",
+  "- Fixed pool cap of " + config.pool + "; " + config.repetitions + " repetitions with " + config.warmupPerWorker + " warmup and " + config.operationsPerWorker.toLocaleString("en-US") + " measured queries per worker.",
   "", "## Pressure ramp", "",
   "Values are medians with observed minima and maxima in brackets. CPU columns use seconds per 1,000 queries. Client CPU covers measured queries. Database CPU covers startup, warmup, and measurement and is normalized by warmup plus measured queries.",
   "", "| Workload | Workers | Client | Successful trials | Queries/s | p95 ms | p99 ms | Client CPU | PostgreSQL CPU |",
@@ -81,7 +81,7 @@ for (const c of recovery) {
   text.push("| " + [c.workload, c.backend, c.accepted, range(c.throughputRatio), range(c.p95Ratio)].join(" | ") + " |");
 }
 if (failures.length) {
-  text.push("", "## Failed trials", "");
+  text.push("", "## Failed trials", "", "Failed trials are excluded from statistics. Comparisons require complete baseline and peak groups.", "");
   for (const t of failures) text.push("- " + [t.repetition, t.workload, t.backend, t.phase, t.workers, t.error].join(" / "));
 }
 text.push("", "Each stage started a fresh client process and pool. Recovery therefore describes observed low-load capacity after pressure, with the same PostgreSQL instance and a new pool.",
@@ -90,7 +90,7 @@ const poolLevel = cells.filter((cell) => cell.workers === config.pool);
 const topLevel = Math.max(...workers);
 for (const baseline of poolLevel) {
   const ramp = cells.find((cell) => cell.workers === topLevel && cell.backend === baseline.backend && cell.workload === baseline.workload);
-  if (!baseline.metrics.qps || !ramp?.metrics.qps) continue;
+  if (baseline.accepted !== config.repetitions || ramp?.accepted !== config.repetitions) continue;
   const throughput = 100 * (ramp.metrics.qps.median / baseline.metrics.qps.median - 1);
   const tail = ramp.metrics.p99.median / baseline.metrics.p99.median;
   text.push("- " + baseline.workload + " / " + baseline.backend + ", " + config.pool + " to " + topLevel +
@@ -98,6 +98,6 @@ for (const baseline of poolLevel) {
     tail.toFixed(2) + " times its value at pool capacity.");
 }
 text.push("", "The ranges retain the slower repetitions. A wide range shows instability in this setup and cannot identify its cause without additional instrumentation.",
-  "", "This closed-loop stress test measures latency while workers wait for the bounded client pool. The shared PC and database constrain the observed results. The cgroup CPU window includes database background tasks and is wider than the timed client window. Use a fixed arrival rate to investigate overload or compare CPU at matched throughput.", "");
+  "", "This closed-loop stress test measures latency while workers wait for the bounded client pool. Results apply only to the recorded environment. The cgroup CPU window includes database background tasks and is wider than the timed client window. Use a fixed arrival rate to investigate overload or compare CPU at matched throughput.", "");
 
 process.stdout.write(text.join("\n"));
