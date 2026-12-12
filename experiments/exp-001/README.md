@@ -90,6 +90,8 @@ npm --prefix experiments/exp-001 run bench -- --connections 1,10,50,100,250 --wa
 npm --prefix experiments/exp-001 run --silent report -- /path/to/session-directory
 ```
 
+The report exits nonzero for missing or failed runs, retaining the diagnostic table. Duplicate or unexpected grid entries and invalid success metrics stop generation.
+
 The runner prints the output directory, which defaults to `benchmarks/reports/exp-001/session-<uuid>/`. Use `--out <directory>` to choose a parent directory. Session JSON records the commit, tool and dependency versions, host characteristics, and workload grid. Each run has a UUID, timestamp, request and seed metadata, aggregates, failures, limitations, and references to gzip NDJSON samples and the k6 summary. Failed trials retain partial evidence where available. Generated session directories are ignored by Git. Keep each session directory together and review artifacts before sharing.
 
 Startup measures spawn through the first successful local health probe. Filesystem caches may be warm. Request latency is client-observed k6 HTTP duration. The request rate counts attempted requests, and runs with unexpected statuses or transport errors are marked failed. Linux samples backend and driver CPU time and RSS via `/proc` at one-second intervals. Mean CPU cores divide the CPU time delta by wall time between valid samples. Peak RSS is the largest sampled resident set. Short runs may lack enough samples. Other hosts report CPU and RSS as unavailable. Compare repetitions at matching settings and check driver saturation before interpreting differences.

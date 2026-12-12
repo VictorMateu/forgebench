@@ -34,7 +34,15 @@ docker compose --env-file .env -f infra/docker-compose.yml ps
 
 PostgreSQL listens at `127.0.0.1:5432` by default. Set `POSTGRES_PORT` in `.env` if that port is in use. The configured user is the bootstrap administrator. Its initial password is applied when PostgreSQL initializes an empty data volume. To stop PostgreSQL and preserve the volume, run `docker compose --env-file .env -f infra/docker-compose.yml down`.
 
-The [CI workflow](.github/workflows/ci.yml) validates repository structure, local infrastructure configuration, and applicable checks for the registered implementations.
+The [CI workflow](.github/workflows/ci.yml) validates repository structure, local infrastructure configuration, HTTP conformance and smoke runs, PostgreSQL fixture and client checks, and encrypted WebSocket recovery. CI timings are not comparative evidence.
+
+Run the result validation tests without starting services:
+
+```sh
+node --test benchmarks/history.test.mjs experiments/exp-001/results.test.mjs experiments/exp-002/results.test.mjs
+```
+
+The [archive checks](benchmarks/history.test.mjs) cover 342 trials across six published datasets. They compare HTTP pilot metrics with embedded k6 summaries, match WSL2 run IDs to the resume manifest and checksum list, and check PostgreSQL and WebSocket trial grids and metrics. The large WSL2 archives are external, so CI checks checksum entries only. These tests cannot reconstruct individual samples from percentiles or verify the contents of external files.
 
 ## Working with agents
 
