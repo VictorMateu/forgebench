@@ -1,0 +1,17 @@
+{
+  "name": "forgebench-exp-003-typescript",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.22.1" },
+  "scripts": {
+    "check": "tsc --ignoreConfig --noEmit --strict --module nodenext --target es2024 --allowImportingTsExtensions server.ts",
+    "test": "node --test room.test.mjs"
+  },
+  "dependencies": { "ws": "8.23.1" },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "@types/ws": "8.18.2",
+    "typescript": "6.0.3"
+  }
+}
