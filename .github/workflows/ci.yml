@@ -37,10 +37,73 @@ jobs:
           for path in "${required_directories[@]}"; do
             test -d "$path" || { echo "Missing directory: $path"; exit 1; }
           done
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .node-version
+      - name: Check archived benchmark evidence
+        run: node --test benchmarks/history.test.mjs
       - name: Validate local PostgreSQL configuration
         env:
           POSTGRES_PASSWORD: config-validation-only
         run: docker compose --env-file .env.example -f infra/docker-compose.yml config --quiet
+
+  experiment-checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        experiment: [exp-002, exp-003]
+    timeout-minutes: 25
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .node-version
+      - name: Verify TypeScript
+        working-directory: backends/typescript/${{ matrix.experiment }}
+        run: |
+          npm ci --no-audit
+          if [[ "${{ matrix.experiment }}" == exp-002 ]]; then
+            npm run build
+            node --test ../../../experiments/exp-002/results.test.mjs
+          else
+            npm run check
+            npm test
+          fi
+      - name: Verify Rust
+        working-directory: backends/rust/${{ matrix.experiment }}
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+          cargo build --locked --release
+      - name: Verify encrypted WebSocket recovery
+        if: matrix.experiment == 'exp-003'
+        run: bash experiments/exp-003/local.sh
+      - name: Verify PostgreSQL fixture, permissions and clients
+        if: matrix.experiment == 'exp-002'
+        run: |
+          set -euo pipefail
+          export POSTGRES_PASSWORD=$(openssl rand -hex 24)
+          export EXP002_READER_PASSWORD=$(openssl rand -hex 24)
+          db=$(docker run --detach --rm --publish 127.0.0.1::5432 --env POSTGRES_PASSWORD \
+            --env POSTGRES_DB=forgebench_exp002 postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9)
+          trap 'docker stop "$db"' EXIT
+          for attempt in {1..30}; do
+            if docker exec "$db" pg_isready -h 127.0.0.1 -U postgres -d forgebench_exp002; then break; fi
+            sleep 1
+          done
+          docker exec "$db" pg_isready -h 127.0.0.1 -U postgres -d forgebench_exp002
+          cat database/migrations/exp-002/001_create_fixture.sql database/seeds/exp-002/001_synthetic_records.sql \
+            experiments/exp-002/sql/create-client.sql | docker exec -i --env EXP002_READER_PASSWORD "$db" \
+            psql -X -v ON_ERROR_STOP=1 -U postgres -d forgebench_exp002
+          node experiments/exp-002/verify-postgres.mjs "$db"
+          address=$(docker port "$db" 5432)
+          export EXP002_DATABASE_URL="postgresql://exp002_client:$EXP002_READER_PASSWORD@$address/forgebench_exp002?sslmode=disable"
+          node experiments/exp-002/verify-clients.mjs
+          node experiments/exp-002/report-stress.mjs benchmarks/reports/exp-002/local-stress/trials.json > /dev/null
 
   exp-001:
     runs-on: ubuntu-24.04
@@ -70,6 +133,8 @@ jobs:
           cargo check --locked
           cargo test --locked
           cargo build --locked --release
+      - name: Verify HTTP result handling
+        run: node --test experiments/exp-001/results.test.mjs
       - name: Validate OpenAPI
         working-directory: experiments/exp-001
         run: |
