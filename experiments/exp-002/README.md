@@ -19,7 +19,7 @@ The [migration](../../database/migrations/exp-002/001_create_fixture.sql) create
 
 Both clients accept canonical decimal arguments and return a JSON array with `id`, `groupId`, and `payload`. They bind validated values through the ORM. A failed command exits with status 1 and a general error that excludes connection details. The [shared client checks](verify-clients.mjs) cover input boundaries, present and absent IDs, complete row values, ordering, and the maximum page size.
 
-The benchmark clients use a login with membership in `exp002_reader` and a three-second statement timeout. Use disposable synthetic credentials, supplied through the environment. The bootstrap user creates the schema and fixture. The [SQL check](sql/verify.sql) compares the reference queries and exercises denied UPDATE and schema CREATE as the reader role.
+The benchmark clients use a login with membership in `exp002_reader` and a three-second statement timeout. Use disposable synthetic credentials, supplied through the environment. The bootstrap user creates the schema and fixture. The [SQL check](sql/verify.sql) compares the reference queries and checks effective reader membership and denied writes and schema creation as the client login.
 
 ## Reproduce locally
 
@@ -50,6 +50,8 @@ docker stop forgebench-exp002-postgres
 
 Set `EXP002_RUST_BIN` if Cargo built the binary into a custom target directory. The SQL, permission, and client checks passed locally using PostgreSQL 17.12. The reference SQL is for verification and migrations. Both measured clients construct their reads through their ORM.
 
+The pilot validates the returned workload, workers, counts and timings before saving a successful trial. Invalid output, timeouts and client failures produce a failed trial and stop the pilot. Raw process output is not copied into evidence. The stress runner continues after failed trials. Its report requires the exact documented matrix and excludes failures from statistics. Verify the fixture and clients separately; trial summaries do not establish that these checks ran.
+
 ## Measured pilot protocol
 
 Use one client process per trial and match the maximum pool size and workers at 1 and 8. Give each worker 100 warmup operations, then 1,000 measured operations while keeping one query in flight per worker. The request trace is deterministic for each configuration. Lookup samples existing IDs and page returns ten rows. Alternate execution order across three repetitions. Record request count, full row count, p50/p95/p99 database-client latency, throughput and Linux client CPU seconds. The client latency includes the query, pool access, and result decoding. PostgreSQL execution time is not measured separately in this pilot.
@@ -62,7 +64,7 @@ The [stress protocol](stress.md) increases workers to 64 against a fixed 16-conn
 
 ## Conclusions
 
-- **Correctness.** Drizzle and SeaORM passed the same 19 client cases, and the fixture checks verified the read-only role. The pilot completed 24 trials and 108,000 queries. The stress series completed all 60 trials and 4,608,000 queries, including the recovery stages.
+- **Correctness.** In the original runs, Drizzle and SeaORM passed the same 19 client cases, and the fixture checks verified the read-only role. The pilot completed 24 trials and 108,000 queries. The stress series completed all 60 trials and 4,608,000 queries, including the recovery stages.
 - **Low concurrency.** In the one-worker pilot, Drizzle completed more queries per second for both workloads. SeaORM used less measured client CPU per 1,000 queries. PostgreSQL CPU was outside the scope of that pilot.
 - **Pressure at the pool limit.** With 16 workers and 16 connections, SeaORM completed 54–71% more queries per second and had 52–56% lower p99 by the median of matched ratios. Drizzle used less measured client CPU and PostgreSQL CPU per 1,000 queries. Those CPU counters cover different windows, and the clients achieved different rates.
 - **More workers and recovery.** Raising concurrency from 16 to 64 changed median throughput by −11% to +8% across the four client and workload combinations. Median p99 rose to 2.7–4.2 times its value at 16 workers. After returning to eight workers, every trial completed, although median SeaORM pagination throughput reached 92% of its initial eight-worker value with a fresh client pool.

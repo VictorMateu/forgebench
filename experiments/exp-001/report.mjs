@@ -1,6 +1,6 @@
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { backends } from "./processes.mjs";
+import { validateRuns } from "./results.mjs";
 
 const [directory] = process.argv.slice(2);
 if (!directory || process.argv.length !== 3) {
@@ -30,15 +30,15 @@ for (const entry of entries.filter((entry) => entry.isDirectory())) {
 const number = (value) => value == null ? "—" : Number(value.toPrecision(4)).toString();
 const cell = (value) => String(value).replaceAll("|", "&#124;").replace(/[\r\n]/g, " ");
 const row = (values) => "| " + values.map(cell).join(" | ") + " |";
-const expected = session.grid.workloads.length * session.grid.connections.length *
-  session.grid.repetitions * backends.length;
+const expected = validateRuns(session, runs);
 const failed = runs.filter((run) => run.errors.length > 0);
+if (runs.length !== expected || failed.length) process.exitCode = 1;
 const lines = [
   "# EXP-001 session " + session.sessionId,
   "",
   "- Mode: " + session.mode,
   "- Commit: `" + session.gitCommit + "` (dirty worktree: " + session.worktreeDirty + ")",
-  "- Results: " + runs.length + "/" + expected + " recorded, " + failed.length + " failed",
+  "- Results: " + runs.length + "/" + expected + " recorded, " + failed.length + " failed, " + (expected - runs.length) + " missing",
   "- Environment: " + session.environment.os + " " + session.environment.osRelease +
     ", " + session.environment.architecture + "; " + session.environment.connectionPlacement,
   "- Environment and workload details: [session.json](session.json) and each linked run.",
@@ -46,7 +46,7 @@ const lines = [
 ];
 
 if (session.mode === "smoke") {
-  lines.push("Smoke results verify instrumentation and expected HTTP behavior. The short runs cannot support performance comparisons.", "");
+  lines.push("Smoke runs check instrumentation and expected HTTP behavior. The short runs cannot support performance comparisons.", "");
 } else {
   lines.push("Per-run latency and throughput are client-observed. Compare matching workloads and concurrency across all repetitions. Check driver CPU, throughput trends, and incomplete runs before interpreting stack differences.", "");
 }

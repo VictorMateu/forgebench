@@ -1,0 +1,4 @@
+*.sh text eol=lf
+backends/typescript/**/*.ts text eol=lf
+backends/typescript/**/*.mjs text eol=lf
+backends/typescript/**/tsconfig.json text eol=lf

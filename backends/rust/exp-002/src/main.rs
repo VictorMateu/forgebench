@@ -224,3 +224,30 @@ async fn main() -> ExitCode {
         ExitCode::FAILURE
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn accepts_more_workers_than_connections_with_an_explicit_pool() {
+        let args = ["bench", "page", "64", "10000", "16"].map(String::from);
+        assert!(matches!(
+            parse(&args),
+            Ok(Operation::Bench {
+                workload: Workload::Page,
+                workers: 64,
+                count: 10000,
+                pool_size: 16,
+            })
+        ));
+    }
+
+    #[test]
+    fn rejects_invalid_pool_and_worker_counts() {
+        for (workers, pool) in [("65", "16"), ("0", "1"), ("1", "17"), ("1", "0")] {
+            let args = ["bench", "lookup", workers, "1", pool].map(String::from);
+            assert!(parse(&args).is_err());
+        }
+    }
+}

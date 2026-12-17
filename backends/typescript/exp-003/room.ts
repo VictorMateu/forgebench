@@ -27,6 +27,15 @@ function integerIn(value: number, min: number, max: number): boolean {
   return Number.isInteger(value) && value >= min && value <= max;
 }
 
+export function validMove({ commandId, expectedSeq, position }: Move): boolean {
+  return (
+    integerIn(commandId, 1, maxSequence) &&
+    integerIn(expectedSeq, 0, maxSequence) &&
+    integerIn(position.x, 0, 7) &&
+    integerIn(position.y, 0, 7)
+  );
+}
+
 export class Room {
   #seq = 0;
   #position: Position = Object.freeze({ x: 0, y: 0 });
@@ -39,14 +48,7 @@ export class Room {
       expectedSeq,
       position: { x, y },
     } = command;
-    if (
-      !integerIn(commandId, 1, maxSequence) ||
-      !integerIn(expectedSeq, 0, maxSequence) ||
-      !integerIn(x, 0, 7) ||
-      !integerIn(y, 0, 7)
-    ) {
-      return { kind: "error", code: "invalid" };
-    }
+    if (!validMove(command)) return { kind: "error", code: "invalid" };
 
     const existing = this.#history.find(
       ({ command }) => command.commandId === commandId,

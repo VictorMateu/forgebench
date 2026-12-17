@@ -85,7 +85,7 @@ test("missing resources and invalid IDs give stable distinct errors", async () =
 
 test("pagination rejects unknown, duplicate, and noncanonical inputs", async () => {
   for (const query of ["limit=0", "limit=101", "offset=1000001", "offset=-1", "limit=01",
-    "limit=1.0", "limit=+1", "limit=1&limit=1", "unknown=1", "limit=", "limit=1?offset=2", "?limit=1"]) {
+    "limit=1.0", "limit=+1", "limit=1&limit=1", "offset=0&%6fffset=1", "offset=00", "unknown=1", "limit=", "limit=1?offset=2", "?limit=1"]) {
     await request("GET", "/items?" + query, { status: 400, code: "INVALID_QUERY" });
   }
   const page = await request("GET", "/items?%6cimit=1&offset=1", { status: 200 });

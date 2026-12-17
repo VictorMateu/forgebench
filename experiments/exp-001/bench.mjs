@@ -6,6 +6,7 @@ import * as os from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { backends, experiment, launch, root, startBackend, verifyBackend } from "./processes.mjs";
+import { validMeasurement } from "./results.mjs";
 import { resourceProvider, resourceSummary, sampleResources } from "./resources.mjs";
 
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
@@ -158,12 +159,7 @@ async function run(backend, name, concurrency, repetition) {
   const rawHttp = await stat(join(dir, "raw-http.json.gz")).catch(() => null);
   if (!rawHttp?.size) errors.push("Missing raw k6 measurements");
   const aggregated = aggregate(summary, service?.startupMs ?? null);
-  if (!aggregated.requests || aggregated.errorRate !== 0 || (values.smoke && aggregated.requests !== 8)) {
-    errors.push("Unexpected request count or error rate");
-  }
-  if ([aggregated.p50Ms, aggregated.p95Ms, aggregated.p99Ms].some((value) => value === null)) {
-    errors.push("Missing latency percentiles");
-  }
+  if (!validMeasurement(aggregated, mode)) errors.push("Invalid HTTP counts, rate or latency percentiles");
   if (provider) await writeJson(join(dir, "raw-resources.json"), samples);
   aggregated.backendResources = resourceSummary(samples, "backend");
   aggregated.driverResources = resourceSummary(samples, "driver");

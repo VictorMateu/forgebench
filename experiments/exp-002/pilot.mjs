@@ -1,4 +1,4 @@
-import assert from "node:assert/strict";
+import { clientTrial } from "./results.mjs";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { availableParallelism, cpus, release } from "node:os";
 import { join } from "node:path";
@@ -19,22 +19,17 @@ for (let repetition = 1; repetition <= 3; repetition++) {
   for (const workload of ["lookup", "page"]) {
     for (const workers of [1, 8]) {
       for (const backend of order) {
-        const result = run(backend, ["bench", workload, workers, 1000]);
         const label = { repetition, workload, workers, backend };
-        if (result.status !== 0) {
-          trials.push({ ...label, error: result.stderr.trim() || "Client exited " + result.status });
-          writeResults();
-          throw new Error("Pilot trial failed: " + JSON.stringify(label));
+        let result;
+        try {
+          result = run(backend, ["bench", workload, workers, 1000]);
+        } catch (error) {
+          result = { error };
         }
-        const metrics = JSON.parse(result.stdout);
-        trials.push({ ...metrics, ...label });
+        const trial = clientTrial(result, label, 1000);
+        trials.push(trial);
         writeResults();
-        assert.equal(metrics.workload, workload);
-        assert.equal(metrics.workers, workers);
-        assert.equal(metrics.requests, workers * 1000);
-        assert.equal(metrics.rows, metrics.requests * (workload === "lookup" ? 1 : 10));
-        assert(metrics.elapsedMs > 0 && metrics.p50Ms > 0 && metrics.p50Ms <= metrics.p95Ms && metrics.p95Ms <= metrics.p99Ms);
-        assert(metrics.cpuSeconds === null || metrics.cpuSeconds >= 0);
+        if (trial.error) throw new Error("Pilot trial failed: " + JSON.stringify(trial));
         console.log(backend, workload, workers, repetition, "completed");
       }
     }

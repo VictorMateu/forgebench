@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if (( $# > 1 )); then
+  echo 'Usage: local.sh [new-evidence-directory]' >&2
+  exit 1
+fi
+
 keys=$(mktemp -d)
 trap 'rm -f -- "$keys/ca.key" "$keys/ca.pem" "$keys/ca.srl" "$keys/server.key" "$keys/server.csr" "$keys/server.pem" "$keys/server.ext"; rmdir -- "$keys"' EXIT
 umask 077

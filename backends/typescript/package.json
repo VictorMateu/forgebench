@@ -5,8 +5,8 @@
   "type": "module",
   "engines": { "node": "24.22.1" },
   "scripts": {
-    "format": "prettier --check src test types eslint.config.mjs tsconfig.json",
-    "lint": "eslint src test types",
+    "format": "prettier --check src test types eslint.config.mjs tsconfig.json exp-002/src exp-003/*.ts exp-003/*.mjs",
+    "lint": "eslint src test types exp-002/src exp-003/*.ts exp-003/*.mjs",
     "typecheck": "tsc --noEmit",
     "types": "tsc -p types/tsconfig.json",
     "test": "node --test test/*.test.mjs",

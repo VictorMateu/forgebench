@@ -45,9 +45,9 @@ The shared React dashboard can read catalog and result metadata and interact wit
 | Dashboard and graphics | React, TypeScript, Vite, PixiJS |
 | Desktop | Tauri 2 |
 | TypeScript backend | Node.js, Fastify, Drizzle ORM, Zod |
-| Rust backend | Stable Rust, Axum, Tokio, SQLx, Serde |
+| Rust backend | Stable Rust, Axum, Tokio, SeaORM, SQLx, Serde |
 | Data and protocol | PostgreSQL, Docker Compose, OpenAPI, WebSockets |
-| Testing and load | Vitest, `cargo test`, k6 for HTTP |
+| Testing and load | Node.js test runner, `cargo test`, k6 for HTTP |
 
 Before adoption, check supported runtime and framework versions, OS and desktop prerequisites, compatibility with the PostgreSQL major version, and schema tooling for both backends. Record verified versions and lockfiles in the relevant milestone. Local Compose uses PostgreSQL 17 as a development default. A repeatable benchmark should record and pin the actual image tag and digest it uses.
 
@@ -56,8 +56,8 @@ Before adoption, check supported runtime and framework versions, OS and desktop 
 | Area | What needs approval or evidence |
 | --- | --- |
 | HTTP API validation | [ADR 0002](decisions/0002-exp-001-http-validation.md) records the contract and tool choices for EXP-001. The [execution report](../benchmarks/reports/exp-001/README.md) records the local WSL2 measurements and shared-host limitations. |
-| Persistence and identity | Choose database isolation and roles, authentication mechanisms, revocation behavior, and tenant and object permissions for the selected experiments. |
-| Real-time experiments | Choose the ordering and consistency model, recovery semantics, and resource limits for the selected workload. |
+| PostgreSQL reads | [ADR 0003](decisions/0003-exp-002-postgresql-orms.md) selects the ORM clients and a read-only fixture role for EXP-002. Writes and tenant isolation are outside this experiment. |
+| Real-time recovery | [ADR 0004](decisions/0004-exp-003-encrypted-websockets.md) defines the EXP-003 loopback TLS and recovery model. Production identity and revocation remain open. |
 | Dashboard and desktop | Decide how to expose catalog and result metadata when the dashboard is approved. Verify Tauri platform prerequisites and evaluate PixiJS for a selected rendering workload. |
 | Study design | Approve the comparison environment, workload parameters, and acceptance criteria before measured trials. Use a pilot to check that the protocol is feasible. |
 

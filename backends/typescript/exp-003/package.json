@@ -6,7 +6,7 @@
   "engines": { "node": "24.22.1" },
   "scripts": {
     "check": "tsc --ignoreConfig --noEmit --strict --module nodenext --target es2024 --allowImportingTsExtensions server.ts",
-    "test": "node --test room.test.mjs"
+    "test": "node --test *.test.mjs"
   },
   "dependencies": { "ws": "8.23.1" },
   "devDependencies": {
