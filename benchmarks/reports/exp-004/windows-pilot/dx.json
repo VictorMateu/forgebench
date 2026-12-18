@@ -1,0 +1,111 @@
+[
+  {
+    "mode": "rest",
+    "lines": 12,
+    "bytes": 6756,
+    "gzip": 2680,
+    "times": [
+      {
+        "change": "base",
+        "generateMs": 540,
+        "checkMs": 539,
+        "codes": []
+      },
+      {
+        "change": "base",
+        "generateMs": 545,
+        "checkMs": 523,
+        "codes": []
+      },
+      {
+        "change": "base",
+        "generateMs": 524,
+        "checkMs": 515,
+        "codes": []
+      },
+      {
+        "change": "rename",
+        "generateMs": 513,
+        "checkMs": 525,
+        "codes": [
+          "TS2339"
+        ]
+      },
+      {
+        "change": "quantity",
+        "generateMs": 481,
+        "checkMs": 546,
+        "codes": [
+          "TS2322"
+        ]
+      },
+      {
+        "change": "enum",
+        "generateMs": 476,
+        "checkMs": 545,
+        "codes": [
+          "TS2322"
+        ]
+      },
+      {
+        "change": "required",
+        "generateMs": 506,
+        "checkMs": 538,
+        "codes": [
+          "TS2741"
+        ]
+      }
+    ]
+  },
+  {
+    "mode": "rpc",
+    "lines": 9,
+    "bytes": 21358,
+    "gzip": 7396,
+    "times": [
+      {
+        "change": "base",
+        "checkMs": 1200,
+        "codes": []
+      },
+      {
+        "change": "base",
+        "checkMs": 1120,
+        "codes": []
+      },
+      {
+        "change": "base",
+        "checkMs": 1012,
+        "codes": []
+      },
+      {
+        "change": "rename",
+        "checkMs": 1035,
+        "codes": [
+          "TS2339"
+        ]
+      },
+      {
+        "change": "quantity",
+        "checkMs": 1036,
+        "codes": [
+          "TS2322"
+        ]
+      },
+      {
+        "change": "enum",
+        "checkMs": 1031,
+        "codes": [
+          "TS2322"
+        ]
+      },
+      {
+        "change": "required",
+        "checkMs": 1028,
+        "codes": [
+          "TS2345"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "name": "forgebench-exp-004",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "openapi-typescript ../../../packages/contracts/exp-001/openapi.json -o generated.d.ts && openapi-typescript bulk.json -o bulk.generated.d.ts && openapi-typescript postgres.json -o postgres.generated.d.ts",
+    "check": "npm run generate && tsc --noEmit && node --test test.mjs bulk.test.mjs",
+    "bench": "node bench.mjs",
+    "dx": "node dx.mjs",
+    "latency": "node latency.mjs",
+    "postgres": "node pg-run.mjs"
+  },
+  "dependencies": {
+    "@trpc/client": "11.37.2",
+    "@trpc/server": "11.37.2",
+    "@types/node": "24.19.4",
+    "@types/pg": "8.23.1",
+    "dataloader": "2.2.3",
+    "esbuild": "0.28.2",
+    "fastify": "5.12.8",
+    "openapi-fetch": "0.17.0",
+    "openapi-typescript": "7.13.0",
+    "pg": "8.23.1",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "zod": "4.6.7"
+  }
+}
